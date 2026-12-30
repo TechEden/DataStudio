@@ -1,0 +1,13 @@
+# 运行依赖：pip install -r requirements.txt
+# 说明：python-calamine 是读 Excel 的加速引擎（utils.read_excel_smart 优先使用）。
+#      未安装时程序会自动回退 openpyxl，但读大表会明显变慢，故列为正式依赖。
+flask>=3.0
+pandas>=2.0,<3.0   # ⚠ 上限钉死：astype(str) 的 NaN→"nan"、to_datetime 行为等口径依赖 2.x；升 3 前先过回归
+numpy>=1.26
+openpyxl>=3.1
+python-calamine>=0.2.0
+# psutil：Python 脚本节点（/api/py/run）沙箱内存限制用；缺失时仅静默关闭该限制，不影响运行。
+psutil>=5.9
+# 内置「Excel 批量工具」(xls_tool，挂在 /excel) 的依赖：缺 flask-cors 时该子应用会挂载失败（主系统不受影响）。
+flask-cors>=4.0.0
+cryptography>=42.0.0

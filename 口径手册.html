@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>口径手册</title><style>
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;margin:0;background:#F6F4EF;color:#201E1A;line-height:1.75}
+.wrap{max-width:1000px;margin:0 auto;padding:34px 24px 70px}
+h1{font-size:23px;font-weight:600;margin:0 0 5px}
+h2{font-size:17px;font-weight:600;margin:36px 0 6px;padding-left:11px;border-left:4px solid #2563eb}
+h3{font-size:14px;font-weight:600;margin:0 0 4px}
+.sub,.mut{color:#8A857B;font-size:12.5px}
+.tip{color:#5A5751;font-size:13px;margin:4px 0 10px}
+.card{background:#fff;border:1px solid rgba(32,30,26,.10);border-radius:14px;padding:15px 20px;margin-bottom:12px}
+.gl{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px dashed rgba(32,30,26,.10)}
+.gl:last-child{border:none}
+.gi{font-size:15px}
+.gt{color:#8A857B;font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+th,td{border:1px solid rgba(32,30,26,.12);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#FCFBF9;font-weight:600}
+code{background:#F1EFE8;border-radius:4px;padding:1px 6px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
+.ty{background:#EFF6FF;color:#1D4ED8;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;vertical-align:2px}
+.d{color:#5A5751;font-size:13px;margin:2px 0 8px}
+.ph{color:#8A857B}
+.warn{background:#FFF8E6;border:1px solid #F0D9A0;border-radius:8px;padding:7px 11px;margin:2px 0;font-size:12.5px;color:#7A5B18;line-height:1.65}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:#EFF6FF;color:#1D4ED8;border-radius:999px;padding:2px 11px;font-size:12.5px}
+.bk{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dashed rgba(32,30,26,.08);font-size:13px}
+.bk:last-child{border:none}
+.tk{color:#1D4ED8;flex:0 0 132px}
+.ar{color:#B9B3A8}
+.src{color:#4A463F}
+@media print{body{background:#fff}.card{break-inside:avoid;box-shadow:none}}
+</style></head><body><div class="wrap"><h1>数据整合分析系统 · 口径手册</h1>
+<div class="sub">生成时间 2026-11-18 23:53 ｜ 数据来源：离线（本地文件 + 内置默认） ｜ 共 5 类口径</div>
+<div class="card"><h2 style="margin-top:0">这份手册管什么</h2><p>系统里凡是「<b>跟具体哪张表无关、但所有表都按它算</b>」的规矩，都叫<b>口径</b>，统一放在 <code>configs/config.json</code>。而「某张表读哪个文件、取哪几列」那类东西属于<b>数据源</b>配置（不在本手册）。</p><p class="mut">口径在系统里的位置：<b>「1 数据源 → { } 数据结构 → ⚙ 全局口径」</b>，或「⚙ 全局设置」里的「统计口径 / 机器相关」。改完点保存即可。</p>
+<div class="gl"><span class="gi">📅</span><b>统计口径</b><span class="gt">算到哪一天：拜访 / 商机 / 公开市场的统计区间（收入月份自动识别，不用填）</span></div>
+<div class="gl"><span class="gi">🏷</span><b>经营口径</b><span class="gt">部门怎么归并、按什么顺序出列 —— 客户评价「广度」与经营分析的取数口径</span></div>
+<div class="gl"><span class="gi">🔤</span><b>显示名</b><span class="gt">内存数据表的中文显示名（加载清单 / 拼接 / 拆分 / 可视化下拉按它显示）</span></div>
+<div class="gl"><span class="gi">🧰</span><b>工具参数</b><span class="gt">拜访类脚本的默认输入（原「工具 · 拜访处理」页，该页已随 v748 整条退役）</span></div>
+<div class="gl"><span class="gi">🖥</span><b>机器相关</b><span class="gt">换电脑 / 挪数据盘才需要改 —— 与「⚙ 全局设置 → 机器相关」是同一份 config.json</span></div>
+</div>
+<h2><span class="gi">📅</span>统计口径</h2>
+<p class="tip">算到哪一天：拜访 / 商机 / 公开市场的统计区间（收入月份自动识别，不用填）</p>
+<div class="card"><h3>统计区间 <code>DATE_CONFIG</code> <span class="ty">对照表（10 条）</span></h3><p class="d">收入月份（自动识别）/ 拜访·商机·公开市场的起止日期</p>
+<table><tr><th>统计项</th><th>开始</th><th>结束</th></tr>
+<tr><td>拜访数据</td><td>2026-01-01</td><td>2026-03-31</td></tr>
+<tr><td>有效拜访</td><td>2026-01-01</td><td>2026-03-31</td></tr>
+<tr><td>商机数据</td><td>2025-01-01</td><td>2026-03-31</td></tr>
+<tr><td>公开数据 · 25 年</td><td>2025-01-01</td><td>2025-06-30</td></tr>
+<tr><td>公开数据 · 26 年</td><td>2026-01-01</td><td>2026-03-31</td></tr>
+</table>
+<p class="mut">上表为演示区间；真实统计节奏在系统「⚙ 全局设置」里随用随改。收入月份不在这里 —— 系统按文件名自动识别，见下面「收入数据月份」一节。</p>
+<p class="mut">收入月份不在这里 —— 系统按文件名自动识别，见下面「收入数据月份」一节。</p>
+</div>
+<h2><span class="gi">🏷</span>经营口径</h2>
+<p class="tip">部门怎么归并、按什么顺序出列 —— 客户评价「广度」与经营分析的取数口径</p>
+<div class="card"><h3>部门归并 <code>DEPT_MAPPING</code> <span class="ty">对照表（74 条）</span></h3><p class="d">客户联系人部门的各种写法 → 归并到标准大类（值改 &quot;&quot; = 取消这条）</p>
+<p class="mono ph">（部门归并规则 · 共 74 项，取值随你的业务口径而定）</p>
+<p class="warn">⚠ 这一项是<b>你自己单位的业务划分</b> —— 本手册<b>不打印具体取值</b>（避免把内部口径印进要发人的文档）。你在界面里随时能改，实际值看 <b>「1 数据源 → 表配置 → 口径与显示」</b>。</p>
+</div>
+<div class="card"><h3>归并目标大类 <code>DEPT_MAPPING_TARGETS</code> <span class="ty">清单（6 项）</span></h3><p class="d">部门归并可选的标准大类清单</p>
+<p class="mono ph">（归并目标清单 · 共 6 项，取值随你的业务口径而定）</p>
+<p class="warn">⚠ 这一项是<b>你自己单位的业务划分</b> —— 本手册<b>不打印具体取值</b>（避免把内部口径印进要发人的文档）。你在界面里随时能改，实际值看 <b>「1 数据源 → 表配置 → 口径与显示」</b>。</p>
+</div>
+<div class="card"><h3>销售部门清单 <code>SALES_DEPT</code> <span class="ty">清单（18 项）</span></h3><p class="d">「二级单位」维度的全部取值（客户评价 / 经营分析按它出列）</p>
+<p class="mono ph">（二级单位清单 · 共 18 项，取值随你的业务口径而定）</p>
+<p class="warn">⚠ 这一项是<b>你自己单位的业务划分</b> —— 本手册<b>不打印具体取值</b>（避免把内部口径印进要发人的文档）。你在界面里随时能改，实际值看 <b>「1 数据源 → 表配置 → 口径与显示」</b>。</p>
+</div>
+<div class="card"><h3>排序清单 <code>SORT_LISTS</code> <span class="ty">对照表（1 条）</span></h3><p class="d">「自定义排序」方法的顺序来源（删掉整个键 = 真的删除该清单）</p>
+<p class="mono ph">（自定义排序名单 · 共 1 项，取值随你的业务口径而定）</p>
+<p class="warn">⚠ 这一项是<b>你自己单位的业务划分</b> —— 本手册<b>不打印具体取值</b>（避免把内部口径印进要发人的文档）。你在界面里随时能改，实际值看 <b>「1 数据源 → 表配置 → 口径与显示」</b>。</p>
+</div>
+<div class="card"><h3>维度排序 <code>DEPT_ORDER</code> <span class="ty">对照表（3 条）</span></h3><p class="d">责任部门 / 区域 / 客户层级等维度的展示顺序</p>
+<p class="mono ph">（维度取值与排序 · 共 3 项，取值随你的业务口径而定）</p>
+<p class="warn">⚠ 这一项是<b>你自己单位的业务划分</b> —— 本手册<b>不打印具体取值</b>（避免把内部口径印进要发人的文档）。你在界面里随时能改，实际值看 <b>「1 数据源 → 表配置 → 口径与显示」</b>。</p>
+</div>
+<h2><span class="gi">🔤</span>显示名</h2>
+<p class="tip">内存数据表的中文显示名（加载清单 / 拼接 / 拆分 / 可视化下拉按它显示）</p>
+<div class="card"><h3>数据表中文名 <code>TABLE_NAME_OVERRIDES</code> <span class="ty">文本</span></h3><p class="d">内存表 key → 中文显示名（加载清单 / 拼接 / 可视化下拉按它显示）</p>
+<p class="mut">（当前未在配置里，使用内置默认值）</p>
+</div>
+<h2><span class="gi">🧰</span>工具参数</h2>
+<p class="tip">拜访类脚本的默认输入（原「工具 · 拜访处理」页，该页已随 v748 整条退役）</p>
+<div class="card"><h3>拜访处理默认值 <code>VISIT_CONFIG</code> <span class="ty">对照表（4 条）</span></h3><p class="d">拜访类脚本的默认输入（目录 / 两个文件名 / 其他联系人职务）；「工具 · 拜访处理」页已随 v748 退役，此配置仍被「月均拜访分类」等脚本读取</p>
+<table><tr><th>键</th><th>值</th></tr>
+<tr><td>input_dir</td><td>（演示目录）</td></tr>
+<tr><td>visit_file</td><td>（演示文件名）</td></tr>
+<tr><td>target_file</td><td>（演示文件名）</td></tr>
+<tr><td>month_out_include_other_title</td><td>1</td></tr>
+</table>
+</div>
+<h2><span class="gi">🖥</span>机器相关</h2>
+<p class="tip">换电脑 / 挪数据盘才需要改 —— 与「⚙ 全局设置 → 机器相关」是同一份 config.json</p>
+<div class="card"><h3>数据根目录 <code>BASE_PATH</code> <span class="ty">文本</span></h3><p class="d">所有相对路径的解析基准（换电脑改这里）</p>
+<p class="mono ph">&lt;你放数据的那一层&gt;（例如 D:\我的数据\本地数据文件）</p>
+<p class="warn">⚠ 这一项<b>每台机器都不一样</b> —— 系统按「程序放在哪」自动推导（程序旁边若放着数据文件夹就直接用）。本手册<b>不印具体路径</b>；你机器上的实际值看 <b>「1 数据源 → ⚙ 全局设置 → 机器相关」</b>。</p>
+</div>
+<div class="card"><h3>输出目录 <code>OUTPUT_BASE</code> <span class="ty">文本</span></h3><p class="d">导出 / 拆分的结果落到哪个文件夹</p>
+<p class="mono ph">&lt;程序目录&gt;/output</p>
+<p class="warn">⚠ 这一项<b>每台机器都不一样</b> —— 系统按「程序放在哪」自动推导（程序旁边若放着数据文件夹就直接用）。本手册<b>不印具体路径</b>；你机器上的实际值看 <b>「1 数据源 → ⚙ 全局设置 → 机器相关」</b>。</p>
+</div>
+<div class="card"><h3>缓存策略 <code>AUTO_REFRESH_CACHE</code> <span class="ty">开关</span></h3><p class="d">是否自动识别本地文件改动（true = 自动）</p>
+<p><b>✅ 开启</b></p>
+</div>
+<h2><span class="gi">💰</span>收入数据月份（自动识别）</h2>
+<p class="tip">收入表不填月份 —— 系统按文件名里的年月自动认；当期取最新月，对比年取<b>同期同月</b>。</p>
+<p class="mut">（当前读不到收入文件信息，请先加载数据）</p>
+<h2><span class="gi">📋</span>附：数据源概况（25 张表）</h2>
+<div class="card"><table><tr><th>类别</th><th>表数</th></tr>
+<tr><td>拓展专项</td><td>7</td></tr>
+<tr><td>商机 · 公开市场</td><td>4</td></tr>
+<tr><td>客户档案</td><td>4</td></tr>
+<tr><td>拜访活动</td><td>4</td></tr>
+<tr><td>经营收入</td><td>4</td></tr>
+<tr><td>人员 · 组织</td><td>2</td></tr>
+</table>
+<p class="warn">⚠ <b>为什么不列具体表名</b>：每张表读哪个文件、文件叫什么，是<b>这台机器自己的数据资产</b> —— 换台机器完全不同，而且把单位内部的文件名原样印进一份要发人的手册里不合适。你要看完整清单（中文名 / 来源文件 / 行数 / 列数 / 有没有读到），看系统里的 <b>「1 数据源」</b>页 —— 那里比手册更全、且是实时的。</p>
+</div><div class="sub" style="margin-top:26px">生成于 2026-11-18 23:53 ｜ 由「生成口径手册.py」自动生成 · 口径改了请重新生成一次</div></div></body></html>

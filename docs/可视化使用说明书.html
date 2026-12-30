@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可视化使用说明书 · 数据整合分析系统 v765</title>
+<style>
+:root{
+  --accent:#0a5bb5; --accent-2:#1a7fd0; --accent-bg:#eaf3fb; --accent-bd:#a9cbea;
+  --ink:#1c2536; --ink2:#465064; --mut:#7b8597; --line:#e4e8f0; --line2:#cfd9e6;
+  --card:#fff; --paper:#f5f8fc; --chip:#eef2f7;
+  --ok:#16a34a; --warn:#b45309; --warn-bg:#fff7ed;
+  --r2:8px; --r3:12px;
+  --sh:0 1px 3px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);
+  font:14.5px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.hero{background:linear-gradient(135deg,#0a5bb5 0%,#1a7fd0 100%);color:#fff;padding:18px 22px 16px;box-shadow:var(--sh)}
+.hero-in{max-width:1080px;margin:0 auto}
+.hero h1{margin:0 0 5px;font-size:20px;font-weight:600;letter-spacing:.5px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hero .vr{font-size:12px;font-weight:400;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.28);padding:2px 10px;border-radius:999px}
+.hero .meta{font-size:12px;opacity:.92;line-height:1.7}
+
+.tocbar{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.97);
+  border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(15,23,42,.04);
+  backdrop-filter:saturate(1.6) blur(6px)}
+.tocbar-in{max-width:1080px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;
+  padding:8px 22px;scrollbar-width:thin}
+.tocbar a{flex:none;text-decoration:none;font-size:12px;color:var(--ink2);
+  border:1px solid var(--line2);background:#fff;border-radius:999px;padding:3px 11px;
+  white-space:nowrap;transition:all .15s}
+.tocbar a:hover{background:var(--accent-bg);border-color:var(--accent-bd);color:var(--accent)}
+
+main{max-width:1080px;margin:0 auto;padding:20px 22px 90px}
+h2{font-size:17px;margin:26px 0 10px;padding:0 0 8px 0;border-bottom:2px solid var(--accent-bg);
+  display:flex;align-items:center;gap:9px;scroll-margin-top:56px}
+h2 span{flex:1;min-width:0}
+h3{font-size:15px;margin:20px 0 8px;padding-left:10px;border-left:3px solid var(--accent)}
+h4{font-size:14px;margin:16px 0 5px;color:var(--accent)}
+p{margin:8px 0}
+b{color:var(--ink)}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:12.5px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#8a3b12}
+pre{background:#1e293b;color:#e2e8f0;border-radius:var(--r2);padding:12px 14px;
+  overflow:auto;font-size:12.5px;line-height:1.5;margin:10px 0}
+pre code{background:none;color:inherit;padding:0;font-size:12.5px}
+blockquote{margin:10px 0;background:var(--accent-bg);border-left:3px solid var(--accent);
+  border-radius:0 var(--r2) var(--r2) 0;padding:9px 14px;font-size:13.5px}
+blockquote p{margin:0}
+ul.md,ol.md{margin:8px 0 12px;padding-left:22px}
+ul.md li,ol.md li{margin:4px 0}
+.tw{overflow-x:auto;margin:12px 0}
+table.md{width:100%;border-collapse:collapse;font-size:13px;background:#fff;
+  border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
+table.md th{background:var(--paper);padding:7px 11px;text-align:left;font-weight:600;
+  border-bottom:1px solid var(--line);white-space:nowrap}
+table.md td{padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+table.md tr:last-child td{border-bottom:0}
+table.md tbody tr:hover{background:#fafcff}
+img{max-width:100%;height:auto;display:block;border:1px solid var(--line);
+  border-radius:var(--r2);background:#fff;margin:8px 0}
+table.md img{width:100%;margin:0}
+footer{max-width:1080px;margin:0 auto;padding:0 22px 40px;font-size:11.5px;color:var(--mut);
+  line-height:1.8}
+footer code{font-size:11px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-in">
+    <h1>可视化使用说明书 <span class="vr">v765</span></h1>
+    <div class="meta">顶部第 <b>4</b> 步「可视化 / Chart」· 38 种图表 · 标记卡六位 · 会随代码校验版本号<br>
+      页面位置：应用内顶栏「8 使用说明」→ 标签「可视化手册」（也可直接访问 <code style="background:rgba(255,255,255,.18);color:#fff">/vizdoc</code>）</div>
+  </div>
+</div>
+<div class="tocbar"><div class="tocbar-in"><a href="#s1">一、三分钟上手</a><a href="#s2">二、界面导览（三栏）</a><a href="#s3">三、38 种图速查（要放什么字段）</a><a href="#s4">四、标记卡（六位，让同一张图变出多种效果）</a><a href="#s5">五、工具条（右栏预览区上方）</a><a href="#s6">六、智能推荐（谁该用哪张图）</a><a href="#s7">七、图表库与「示例配置」</a><a href="#s8">八、筛选（只看满足条件的部分）</a><a href="#s9">九、看板拼装（一屏放 4~6 张图，导出汇报）</a><a href="#s10">十、导出与复制</a><a href="#s11">十一、常见问题</a><a href="#s12">十二、附：图型 ↔ 数值列个数（懒人对照）</a><a href="#s13">十三、附：38 种图实拍样例</a><a href="#s14">附：第一次使用 · 数据源向导（新用户从这里开始）</a></div></div>
+<main>
+<blockquote><p>适用版本：<b>v765</b>（2026-11-18） · 页面位置：顶部第 <b>4</b> 步「<b>可视化 / Chart</b>」 配套材料：<code>示例数据/全图型示例_经营明细.csv</code>（90 行通用示例）、<code>示例数据/进阶图型示例_经营明细.csv</code>（36 行 · 给甘特/斜率/达成/赛马/方块地图用）、<code>示例数据/图表样例/</code>（38 种图实拍）、<code>示例数据/四象限图_怎么配.md</code>（专题）</p></blockquote>
+<h2 id="s1"><span>一、三分钟上手</span></h2>
+<ol class="md"><li><b>导入数据</b>：「1 数据源」页 → <b>＋ 导入本地 Excel/CSV</b> → 选文件（或从 Excel 复制后点「读取剪贴板」）</li><li><b>进可视化</b>：点顶部 <b>4 可视化</b> → 左栏「数据源」下拉选中刚导入的表</li><li><b>拖字段出图</b>：</li></ol>
+<ul class="md"><li>把<b>分类字段</b>（如 部门）拖到 <b>X 轴 / 维度</b></li><li>把<b>数值字段</b>（如 收入）拖到 <b>数值</b></li><li>在「图表配置」里点想要的图型（如 柱状图）——<b>图立刻出来</b></li></ul>
+<blockquote><p>嫌麻烦？左栏「图表库 → <b>示例配置</b>」里点一下「柱状图」，它会自动替你配好槽位（见第七节）。</p></blockquote>
+<h2 id="s2"><span>二、界面导览（三栏）</span></h2>
+<pre><code>┌── 左栏（字段与库存）──┬── 中栏（图表配置）──────┬── 右栏（预览）────────┐
+│ ① 图表库              │ ④ 图表配置（38 种图型）  │ ⑨ 图表预览区        │
+│   · 示例配置（38 条） │ ⑤ 标记卡（六位）         │ ⑩ 工具条            │
+│   · 我存的图          │ ⑥ 筛选位                 │ ⑪ 数据表 / 导出     │
+│ ② 数据源（选表）      │ ⑦ X 轴 / 分组 / 数值槽   │                     │
+│ ③ 字段列表（可搜索）  │ ⑧ 聚合方式 + 生成图表     │                     │
+└──────────────────────┴──────────────────────────┴─────────────────────┘</code></pre>
+<ul class="md"><li><b>③ 字段列表</b>：带类型标签（数值 / 文本 / 日期）与中文名，可<b>搜索</b>，按「数值 / 维度」分组；每个字段可直接<b>拖</b>，也能<b>点一下</b>快速加到数值槽。</li><li><b>⑦ 三个槽位</b>：<code>X 轴/维度</code>＝横轴（饼图＝扇区）；<code>分组/系列</code>＝再拆一层（图上出现多条/多组）；<code>数值</code>＝要算的指标，<b>可加多个</b>（＋ 加一个数值列）。</li><li><b>⑧ 聚合方式</b>：求和 / 平均 / 计数 / 最大 / 最小 / 标准差 / 方差 / 末值 / 众数 / 百分位等——决定同一个分类下的多行怎么合并。</li></ul>
+<h2 id="s3"><span>三、38 种图速查（要放什么字段）</span></h2>
+<blockquote><p>「实测」列 = 用示例数据（90 行）真跑出来的结果，可作为"这张图正常长什么样"的参照。</p></blockquote>
+<h3>对比类（比大小、比结构）</h3>
+<div class="tw"><table class="md"><thead><tr><th>图型</th><th>要放的字段</th><th>说明</th><th>实测</th></tr></thead><tbody><tr><td><b>柱状图</b></td><td>X＝分类 · 数值＝指标</td><td>最常用，各分类横向比高低</td><td>1 系列 5 点</td></tr><tr><td><b>条形图</b></td><td>X＝分类 · 数值＝指标</td><td>与柱状同义，横向排；<b>类目多/名称长</b>时更好读</td><td>1 系列 6 点</td></tr><tr><td><b>堆叠柱状</b></td><td>X＝分类 · 分组＝叠加维度 · 数值＝指标</td><td>看总量 + 内部构成</td><td>3 系列 18 点</td></tr><tr><td><b>百分比堆叠</b></td><td>同上</td><td>按 100% 归一，只比<b>结构占比</b></td><td>3 系列 18 点</td></tr><tr><td><b>瀑布图</b></td><td>X＝项目（有顺序）· 数值＝增减量</td><td>按 X 顺序<b>累计</b>的悬空柱，做增减分解</td><td>2 系列 10 点</td></tr><tr><td><b>雷达图</b></td><td>X＝对象 · 数值＝<b>多个</b>指标</td><td>多指标画像；每根轴独立归一，量纲不同也能看</td><td>1 系列 5 点</td></tr><tr><td><b>平行坐标</b></td><td>数值＝<b>多个</b>指标（不填 X）</td><td>每根轴一个指标，一条线＝一行数据，看走势是否雷同</td><td>1 系列 90 点</td></tr></tbody></table></div>
+<h3>趋势类（看时间/顺序变化）</h3>
+<div class="tw"><table class="md"><thead><tr><th>图型</th><th>要放的字段</th><th>说明</th><th>实测</th></tr></thead><tbody><tr><td><b>折线图</b></td><td>X＝时间/有序维度 · 数值可多个</td><td>可同时画多条对比</td><td>2 系列 108 点</td></tr><tr><td><b>面积图</b></td><td>X＝时间 · 数值</td><td>折线 + 填充，强调体量</td><td>1 系列 54 点</td></tr><tr><td><b>堆叠面积</b></td><td>X＝时间 · 分组＝构成 · 数值</td><td>总量与构成随时间的双重变化</td><td>3 系列 18 点</td></tr><tr><td><b>阶梯图</b></td><td>X＝时间/档位 · 数值</td><td>台阶式变化（档位、阶梯价）</td><td>1 系列 6 点</td></tr><tr><td><b>极坐标折线</b></td><td>X＝周期维度 · 数值</td><td>画在极坐标上，看周期性</td><td>1 系列 6 点</td></tr><tr><td><b>河流图</b></td><td>X＝时间 · 分组＝构成 · 数值</td><td>结构随时间的"流动"感（堆叠的流式版）</td><td>1 系列 18 点</td></tr></tbody></table></div>
+<h3>占比类（看份额）</h3>
+<div class="tw"><table class="md"><thead><tr><th>图型</th><th>要放的字段</th><th>说明</th><th>实测</th></tr></thead><tbody><tr><td><b>饼图</b></td><td>X＝分类 · 数值</td><td>份额；类目别超过 8 个</td><td>1 系列 5 点</td></tr><tr><td><b>环形图</b></td><td>同上</td><td>中间空，可放汇总数</td><td>1 系列 3 点</td></tr><tr><td><b>玫瑰图</b></td><td>同上</td><td>扇形<b>半径</b>表示数值，兼看份额与量级</td><td>1 系列 6 点</td></tr><tr><td><b>漏斗图</b></td><td>X＝阶段/分类 · 数值</td><td>按数值从大到小收口（转化、分层）</td><td>1 系列 5 点</td></tr><tr><td><b>矩形树图</b></td><td>X＝分类 · 分组＝二级（可选）· 数值</td><td>面积＝数值；两级嵌套表达层级</td><td>1 系列 5 点</td></tr><tr><td><b>旭日图</b></td><td>X＝<b>内圈</b>大类 · 分组＝<b>外圈</b>小类 · 数值</td><td>层级占比；单层可只填 X</td><td>1 系列 5 点</td></tr><tr><td><b>词云图</b></td><td>X＝文本字段 · 数值</td><td>词大小＝数值；<b>外形可选</b>（标记卡底部「图元形状」：圆形/菱形/三角/五边形/星形/花瓣/指向），词越多外形越明显；需 <code>echarts-wordcloud</code> 插件</td><td>1 系列 6 词</td></tr></tbody></table></div>
+<h3>分布类（看离散与关系）</h3>
+<div class="tw"><table class="md"><thead><tr><th>图型</th><th>要放的字段</th><th>说明</th><th>实测</th></tr></thead><tbody><tr><td><b>散点图</b></td><td><b>两个数值列</b>（X ＋ 数值）</td><td>明细：<b>一行一个点，不聚合</b></td><td>1 系列 90 点</td></tr><tr><td><b>散点趋势</b></td><td>同上</td><td>散点 + 最小二乘拟合线（标注斜率与 R²）</td><td>2 系列 92 点</td></tr><tr><td><b>四象限图</b></td><td><b>两个数值列</b></td><td>按各自<b>中位数</b>切四象限，四角标象限含义；<b>象限名落在各象限正中</b></td><td>2 系列 94 点</td></tr><tr><td><b>气泡图</b></td><td><b>三个数值列</b>（X ＋ 数值×2）</td><td>第 3 个数值＝气泡大小</td><td>1 系列 90 点</td></tr><tr><td><b>箱线图</b></td><td>X＝分组（可选）· 数值＝分布指标</td><td>看中位数/四分位/离群，<b>明细不聚合</b></td><td>1 系列 5 点</td></tr></tbody></table></div>
+<h3>矩阵类与流向类</h3>
+<div class="tw"><table class="md"><thead><tr><th>图型</th><th>要放的字段</th><th>说明</th><th>实测</th></tr></thead><tbody><tr><td><b>热力图</b></td><td>X ＋ 分组（两个维度）· 数值</td><td>行列交叉处上色，颜色＝数值</td><td>1 系列 15 格</td></tr><tr><td><b>日历热力</b></td><td>X＝<b>日期列</b> · 数值</td><td>按日历排布，颜色＝数值</td><td>1 系列 54 格</td></tr><tr><td><b>相关热力</b></td><td>数值＝<b>多个</b>指标（不填 X）</td><td>指标两两相关系数矩阵（-1~1，正相关红/负相关蓝）</td><td>1 系列 25 格</td></tr><tr><td><b>桑基图</b></td><td>X＝左侧来源 · 分组＝右侧去向 · 数值</td><td>流量粗细＝数值</td><td>1 系列 8 节点</td></tr><tr><td><b>树图</b></td><td>X＝根下一级 · 分组＝再下一级 · 数值</td><td>层级关系（根＝数值列名）</td><td>1 系列 1 根</td></tr><tr><td><b>关系网络</b></td><td>X ＋ 分组 · 数值</td><td>两列取值当节点，数值当边权</td><td>1 系列 8 节点</td></tr></tbody></table></div>
+<h3>进阶类（v729 新增 7 种：一段时间 / 前后对比 / 目标达成 / 地域分布）</h3>
+<blockquote><p>这 7 种是照着「系统缺哪几类表达」补的：<b>一段时间</b>（甘特、赛马）、<b>前后对比</b>（斜率）、 <b>目标达成</b>（达成）、<b>关键少数</b>（帕累托）、<b>正负发散</b>（镜像双榜）、<b>地域分布</b>（方块地图）。 其中 6 种要的字段（日期区间 / 上期·本期 / 目标 / 双维度 / 区县）原示例表里没有，另配了 <code>示例数据/进阶图型示例_经营明细.csv</code>；未导入时该条在「示例配置」里是灰的，点了会告诉你去哪导。</p></blockquote>
+<div class="tw"><table class="md"><thead><tr><th>图型</th><th>要放的字段</th><th>说明</th><th>实测</th></tr></thead><tbody><tr><td><b>镜像双榜</b></td><td>X＝分类 · 数值＝<b>带正负</b>的增减（或左右各放一个数值列）</td><td>从中轴向两边发散：一列数值按正负分左右；两列数值＝第 1 列画左、第 2 列画右（"左一个指标、右一个指标"）。刻度按<b>绝对值</b>显示，中轴有一条 0 基准线</td><td>1 系列 16 条</td></tr><tr><td><b>帕累托图</b></td><td>X＝分类 · 数值</td><td><b>降序</b>柱 + <b>累计占比</b>折线（走右轴）+ <b>80% 参考线</b>，一眼找出"关键少数"</td><td>2 系列 32 点</td></tr><tr><td><b>斜率图</b></td><td>X＝分类 · 数值＝<b>上期 / 本期两个</b>指标</td><td>每个分类一条竖轴连线，<b>升蓝降红</b>；比"两根柱子"更容易看出谁超了谁</td><td>6 系列 12 点</td></tr><tr><td><b>达成图</b></td><td>X＝分类 · 数值＝<b>实际值</b>（再加一个＝目标值）</td><td>灰底＝目标 / 满分，蓝条＝实际，红竖线＝目标值；悬浮显示<b>完成率</b>。只放一列数值也能画（没有目标就按"最大值为满分"）</td><td>3 系列 18 点</td></tr><tr><td><b>甘特图</b></td><td>X＝<b>任务名</b> · 数值＝<b>开始日 / 结束日</b>（可选第 3 列＝进度 0~100）</td><td>时间轴横条；给了进度则<b>浅蓝＝计划全长、深蓝＝已推进部分</b>。同一个任务名只画一条（取第一行）</td><td>1 系列 6 条</td></tr><tr><td><b>赛马动图</b></td><td>X＝<b>时间</b> · 分组＝<b>要比较的对象</b> · 数值＝指标</td><td>横向条按时间<b>自动播放、名次实时互换</b>；图内底部有播放条（播放/暂停 + 进度条可拖到某一时刻），右上角大字＝当前时刻</td><td>1 系列 6 条／帧</td></tr><tr><td><b>方块地图</b></td><td>X＝<b>区县 / 区域</b> · 数值</td><td>把区域排成<b>方块矩阵</b>、颜色＝数值（5 档蓝），完全不用地图底图。内置<b>北京 16 区</b>的相对方位；分类名对不上就按数值降序自动铺成方阵——<b>任何分类都能画</b></td><td>1 系列 16 格</td></tr></tbody></table></div>
+<h2 id="s4"><span>四、标记卡（六位，让同一张图变出多种效果）</span></h2>
+<p>从<b>左侧字段列表拖字段</b>到对应位；点已填的位＝清除；右上「清空」一键复位。</p>
+<div class="tw"><table class="md"><thead><tr><th>位</th><th>拖什么</th><th>效果</th><th>适用图型</th></tr></thead><tbody><tr><td><b>颜色</b></td><td>分类字段 / 数值字段 / X 同款字段</td><td><b>三种用法（对齐 Tableau）</b>：① 拖<b>其它分类</b> → 柱/条/面积<b>自动堆叠</b>（每根柱内按该维度分段着色，柱高=合计；折线则拆多条线）——即 Tableau「堆叠标记」；② 拖 <b>X 轴同一个字段</b> → <b>每根柱子一个颜色</b>；③ 拖<b>数值字段</b> → 按数值大小<b>渐变着色</b>。工具条「堆叠」可强制 开/关（同 Tableau 分析菜单）</td><td>全部</td></tr><tr><td><b>大小</b></td><td>数值字段</td><td>对齐 Tableau：散点/气泡/四象限→圆点变大变小；<b>柱/条→按数值变宽变窄</b>（条宽 8~36px，单系列且类目 ≤30 时生效）；折线→线宽</td><td>散点/气泡/四象限/柱/条</td></tr><tr><td><b>形状</b></td><td>分类字段</td><td>每类一种图标（● ■ ▢ ▲ ◆ 图钉/箭头/水滴）+ <b>形状图例</b></td><td>散点 / 气泡 / 四象限</td></tr><tr><td><b>标签</b></td><td>任意字段（<b>可多个</b>）</td><td>把字段值标在图元上；拖多个就<b>逐行显示</b>（同 Tableau）</td><td>柱/条/折线/面积/堆叠/阶梯/瀑布/饼/环/玫瑰/漏斗/散点/四象限</td></tr><tr><td><b>详细信息</b></td><td>分类字段</td><td>Tableau 语义＝<b>只增加粒度</b>：细分成更多标记，但<b>不产生颜色区分、不出图例</b>，细分值在悬浮提示里看。<b>与「颜色」已解耦</b>（v712 起）：颜色这一位开不开，详细信息都照常生效，面板里会写清这一位当前由谁在起作用</td><td>聚合图</td></tr><tr><td><b>工具提示</b></td><td>任意字段（<b>可多个</b>）</td><td>悬浮框里多显示这些字段</td><td>全部</td></tr></tbody></table></div>
+<p>底部的 <b>「图元形状」下拉</b>：不拖「形状」位时，用它<b>统一换图标</b>（圆形/方块/圆角方/三角/菱形/图钉/箭头/水滴）； 在<b>词云图</b>下它会切换成<b>词云整体外形</b>（圆形/菱形/三角/五边形/星形/花瓣/指向）。</p>
+<p>示例（四象限图：图标分行业 + 圆圈随毛利大小 + 客户名标签 + 客户经理悬浮）：</p>
+<p><img src="/sample_imgs/图表样例/29_四象限图.png" alt="形状与大小" loading="lazy"></p>
+<blockquote><p>边界：<b>「形状」只对 散点 / 气泡 / 四象限 生效</b>（这三个是逐点编码的明细图）；切到其它图型时形状下拉会置灰并提示"当前图型不适用"，拖到不支持的图型会提示"已记下，切到这些图型即生效"。 <b>「大小」的作用面比形状宽</b>（v712 起）：散点 / 气泡 / 四象限 → 圆点变大变小；<b>柱 / 条形 → 按数值逐柱变宽变窄</b>（条宽 8~36px，单系列且类目 ≤30 时生效）；<b>折线 → 逐点符号大小 + 线宽</b>。 <b>热力图的「标签」、词云图的「颜色」不适用</b>（v712 起在标记卡与工具条<b>同时置灰</b>并写明原因，不再是"能点但没反应"）。</p></blockquote>
+<h2 id="s5"><span>五、工具条（右栏预览区上方）</span></h2>
+<div class="tw"><table class="md"><thead><tr><th>控件</th><th>作用</th></tr></thead><tbody><tr><td><b>排序</b></td><td>按数值升/降、按名称 A→Z / Z→A（默认原始顺序）</td></tr><tr><td><b>前 N</b></td><td>只显示前 N 个分类（0＝全部）</td></tr><tr><td><b>数值标签</b></td><td>直接在图上标数值</td></tr><tr><td><b>平滑</b></td><td>折线/面积改为曲线</td></tr><tr><td><b>Y轴从0</b></td><td>数值轴是否从 0 开始（柱状图对比更直观）</td></tr><tr><td><b>图例</b></td><td>自动 / 顶部 / 右侧 / 隐藏</td></tr><tr><td><b>标签角度</b></td><td>X 轴分类文字角度：自动 / 0° / 45° / 90°</td></tr><tr><td><b>调色板</b></td><td>靛蓝 / 翡翠绿 / 暖橙 / 紫罗兰 / 极简灰</td></tr><tr><td><b>参考线</b></td><td>无 / 平均线 / 中位线 / <b>目标值</b>（柱·线·面积上叠加红色虚线并标注）</td></tr><tr><td><b>交换</b></td><td>一键对调 X 与分组</td></tr><tr><td><b>重置</b></td><td>工具条全部回到默认</td></tr></tbody></table></div>
+<h2 id="s6"><span>六、智能推荐（谁该用哪张图）</span></h2>
+<p>图表类型区会按<b>当前已放的字段</b>实时给出三种状态：</p>
+<ul class="md"><li><b>推荐</b>（绿色描边 + 绿点）：最贴合的图型，如放 1 维度 + 1 数值 → 推荐 <b>柱状 / 条形 / 折线 / 饼图</b></li><li><b>可用</b>（正常显示）</li><li><b>不适用</b>（轻灰）：当前字段组合不合适，但<b>仍可点击</b>——点过去后图表区会写清"还缺什么"（例：「百分比堆叠需要 X 轴 + 分组 两个维度」）</li></ul>
+<p>区标题会显示「38 种 · 可用 N · 推荐 M」。<b>还没放字段时不会置灰</b>（不会出现"整块灰"的误会）。</p>
+<h2 id="s7"><span>七、图表库与「示例配置」</span></h2>
+<h3>示例配置（38 条内置，推荐先玩这个）</h3>
+<p>左栏「图表库 → <b>示例配置</b>」展开 → 按图型分组列出 38 条，<b>每条右边一句话写着"要放什么字段"</b>。点一条即：</p>
+<ol class="md"><li>自动切到示例数据表</li><li>自动填好 X / 分组 / 数值 / 聚合 / 图型</li><li>右栏立刻出图</li></ol>
+<blockquote><p><b>前提</b>：先导入示例数据。前 31 条用 <code>示例数据/全图型示例_经营明细.csv</code>；后 7 条（镜像双榜 / 帕累托 / 斜率 / 达成 / 甘特 / 赛马动图 / 方块地图）用 <code>示例数据/进阶图型示例_经营明细.csv</code>。 <b>相应那张没导入，那几条就是灰的</b>，点一下会告诉你缺哪张表、去哪导入 —— 不会"看着能点、点了没反应"。</p></blockquote>
+<h3>我存的图（自己配的图存下来复用）</h3>
+<ol class="md"><li>配好一张图 → 点「<b>＋ 存图</b>」→ 填名称 + 分类 → 保存</li><li>以后点列表里的条目 → <b>配置逐项还原 + 自动重跑</b></li><li>保存内容包含：数据表、X/分组/数值、图型、聚合、<b>标记卡六位</b>、工具条全部、筛选条件</li><li>「⭳ 导出」把整个图表库导出为 JSON（备份 / 换机器），「⭱ 导入」合并导入</li><li>空库时「组看板 / 导出」会自动置灰并给出原因</li></ol>
+<h2 id="s8"><span>八、筛选（只看满足条件的部分）</span></h2>
+<ul class="md"><li>中栏「<b>筛选</b>」位：<b>拖一个字段进去</b> —— 每个条件现在是<b>一条看得见的卡片</b>（v712 起，不再是含义模糊的下拉），卡上写清筛的是哪一列、什么条件，一眼知道筛了什么。</li><li>系统按列类型自动生成默认条件类型：</li><li>数值 → <b>区间（从 ~ 到）</b></li><li>日期 → <b>区间</b></li><li>文本 / 维度 → <b>值列表（in）</b>：下拉里列出该列<b>所有真实去重值</b>，还标着每个值出现多少行，勾选即筛</li><li>卡上可展开自选运算符：包含 / 不包含 / 等于 / 不等于 / 大于(等于) / 小于(等于) / <b>区间</b> / 属于(逗号分隔) / 为空 / 不为空</li><li>改完点「<b>应用</b>」→ 重新取数出图；图表区 meta 会显示"已筛选 N 条"</li></ul>
+<h2 id="s9"><span>九、看板拼装（一屏放 4~6 张图，导出汇报）</span></h2>
+<ol class="md"><li>先把要用的图<b>存进图表库</b>（每张一个条目）</li><li>点「<b>⊞ 组看板</b>」→ 在覆盖层里<b>按顺序勾选</b>（带 ①②③ 编号）</li><li>选版式：四宫格 2×2 / 六宫格 2×3 / 两联 1×2 / 三联 1×3</li><li>填<b>看板标题</b>（作为整屏大标题）</li><li>「<b>⭳ 导出 PNG</b>」或「⧉ 复制看板」→ 直接贴进汇报</li></ol>
+<blockquote><p>每格<b>独立容错</b>：某张图配置不全只在它自己格子里报错，不影响其他图。版式调小会自动截掉超出的已选图并提示。</p></blockquote>
+<h2 id="s10"><span>十、导出与复制</span></h2>
+<div class="tw"><table class="md"><thead><tr><th>按钮</th><th>得到什么</th></tr></thead><tbody><tr><td><b>复制数据</b></td><td>当前图表用的数据（TSV，多列）→ 直接粘进 Excel</td></tr><tr><td><b>下载 → CSV / TSV</b></td><td>图表数据文件</td></tr><tr><td><b>导出 PNG</b></td><td>当前图表图片（2 倍高清，白底，可直接贴 PPT）</td></tr><tr><td><b>复制图片</b></td><td>图表图片进剪贴板</td></tr></tbody></table></div>
+<h2 id="s11"><span>十一、常见问题</span></h2>
+<ol class="md"><li><b>图上没东西 / 提示缺字段</b>：图表区会写明缺什么（如"四象限图需要 2 个数值列"）。按提示补字段即可。</li><li><b>"不适用"的图能点吗</b>：能。灰只是提示"当前字段组合不太合适"，点过去会告诉你缺什么。</li><li><b>为什么我的点数比行数少</b>：默认是<b>聚合</b>（按 X 分组后算指标）。散点 / 四象限 / 气泡 / 箱线 / 平行坐标 / 相关热力 / <b>甘特图</b>是<b>明细图</b>（一行一个点，不聚合）。</li><li><b>颜色和分组是一回事吗</b>：聚合图上是（颜色优先）；明细图上是逐点着色。若把<b>同一个字段</b>同时拖到「颜色」和「形状」，颜色图例会自动省掉，避免重复。</li><li><b>同一张图想放两个指标</b>：数值槽点「＋ 加一个数值列」，折线/柱状会画成多系列；也可用工具条的「双图对比」并排看。</li><li><b>四象限的切分线能自己定吗</b>：目前固定用<b>中位数</b>（对极端值不敏感、切分稳）。想按自定义阈值看，用工具条「参考线 → 目标值」画参照线。</li><li><b>日期列怎么来</b>：把文本日期拖到 X 后，若被当成文本，可先用整合页方法库的 <b>「转日期」</b>（<code>to_datetime</code>）或「组合日期」（<code>make_date</code>）处理。</li><li><b>词云出不来</b>：词云依赖 <code>echarts-wordcloud</code> 插件；若环境里没有该插件，其它 37 种图不受影响。</li><li><b>页面改完没变化</b>：静态资源有缓存，<b>强刷 ⌘⇧R（Win：Ctrl+F5）</b>。</li><li><b>导入同名文件出现多张表</b>：系统不会覆盖已导入的表，会生成 <code>…_1</code>、<code>…_2</code>。选表时注意选<b>最后导入</b>的那张。</li></ol>
+<h2 id="s12"><span>十二、附：图型 ↔ 数值列个数（懒人对照）</span></h2>
+<div class="tw"><table class="md"><thead><tr><th>需要几个数值列</th><th>图型</th></tr></thead><tbody><tr><td><b>0 个</b>（自动按计数）</td><td>柱状、条形、堆叠柱、百分比堆叠、折线、面积、堆叠面积、阶梯、极坐标、河流、饼、环、玫瑰、漏斗、矩形树、旭日、词云、热力（计数）、日历、<b>镜像双榜、帕累托、达成、方块地图</b></td></tr><tr><td><b>1 个</b></td><td>同上任选（放大小的含义）＋ <b>箱线图</b>（数值＝分布指标）</td></tr><tr><td><b>2 个</b></td><td><b>散点、散点趋势、四象限、斜率</b>（斜率＝上期 / 本期）；<b>热力/桑基/树/关系网络/百分比堆叠</b>需要 <b>2 个维度</b>（不是数值）；<b>赛马动图</b>需要 <b>2 个维度</b>（时间 + 比较对象）；<b>甘特图</b>需要 <b>2 个日期列</b>（开始日 / 结束日，可再加进度）</td></tr><tr><td><b>3 个</b></td><td><b>气泡图</b></td></tr><tr><td><b>≥2 个</b></td><td><b>雷达图</b>（多个指标）、<b>平行坐标</b>、<b>相关热力</b></td></tr></tbody></table></div>
+<h2 id="s13"><span>十三、附：38 种图实拍样例</span></h2>
+<blockquote><p>前 31 张用 <code>示例数据/全图型示例_经营明细.csv</code> 配置生成，后 7 张（32~38）用 <code>示例数据/进阶图型示例_经营明细.csv</code>；可直接对照下图核对"你那张图长得对不对"。</p></blockquote>
+<div class="tw"><table class="md"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><img src="/sample_imgs/图表样例/01_柱状图.png" alt="柱状图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/02_条形图.png" alt="条形图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/03_堆叠柱状.png" alt="堆叠柱状" loading="lazy"></td><td><img src="/sample_imgs/图表样例/04_百分比堆叠.png" alt="百分比堆叠" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/05_瀑布图.png" alt="瀑布图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/06_折线图.png" alt="折线图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/07_面积图.png" alt="面积图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/08_堆叠面积.png" alt="堆叠面积" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/09_阶梯图.png" alt="阶梯图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/10_极坐标折线.png" alt="极坐标折线" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/11_河流图.png" alt="河流图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/12_饼图.png" alt="饼图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/13_环形图.png" alt="环形图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/14_玫瑰图.png" alt="玫瑰图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/15_漏斗图.png" alt="漏斗图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/16_矩形树图.png" alt="矩形树图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/17_旭日图.png" alt="旭日图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/18_词云图.png" alt="词云图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/19_雷达图.png" alt="雷达图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/20_热力图.png" alt="热力图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/21_桑基图.png" alt="桑基图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/22_树图.png" alt="树图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/23_关系网络.png" alt="关系网络" loading="lazy"></td><td><img src="/sample_imgs/图表样例/24_平行坐标.png" alt="平行坐标" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/25_相关热力.png" alt="相关热力" loading="lazy"></td><td><img src="/sample_imgs/图表样例/26_箱线图.png" alt="箱线图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/27_散点图.png" alt="散点图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/28_散点趋势.png" alt="散点趋势" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/29_四象限图.png" alt="四象限图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/30_气泡图.png" alt="气泡图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/31_日历热力.png" alt="日历热力" loading="lazy"></td><td><img src="/sample_imgs/图表样例/32_镜像双榜.png" alt="镜像双榜" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/33_帕累托图.png" alt="帕累托图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/34_斜率图.png" alt="斜率图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/35_达成图.png" alt="达成图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/36_甘特图.png" alt="甘特图" loading="lazy"></td></tr><tr><td><img src="/sample_imgs/图表样例/37_赛马动图.png" alt="赛马动图" loading="lazy"></td><td><img src="/sample_imgs/图表样例/38_方块地图.png" alt="方块地图" loading="lazy"></td></tr></tbody></table></div>
+<h2 id="s14"><span>附：第一次使用 · 数据源向导（新用户从这里开始）</span></h2>
+<p>第一次打开、还没准备数据时，系统会<b>自动弹出「🧭 数据源向导」</b>（也可随时点顶栏这个按钮打开）。两条路：</p>
+<div class="tw"><table class="md"><thead><tr><th>选它</th><th>适合</th><th>会发生什么</th></tr></thead><tbody><tr><td><b>⚡ 载入内置示例数据</b></td><td>第一次打开、想先看看能做什么</td><td>一键载入内置示例 <b>2 张表</b>（经营明细 90 行 × 12 列 / 进阶经营明细 36 行 × 13 列），立刻能用整合、可视化、看板全部功能。重复点是<b>覆盖</b>、不会生成 <code>_1</code> 副本</td></tr><tr><td><b>📁 选择我自己的数据目录</b></td><td>已经有一堆表要用</td><td>填一个文件夹路径 → 自动扫描里面的 xlsx/xls/csv（往下 3 层）→ 勾选要用的文件 → 可改表名 → 一键载入</td></tr></tbody></table></div>
+<p><b>「对号入座」怎么用</b>：勾上「用内置口径模板」后，系统按文件名<b>自动</b>把文件认成 收入表 / 拜访记录 / 客户表…（例如 <code>2026年8月经营收入表.csv</code> → 收入表、<code>拜访记录2026.csv</code> → 拜访记录2026），认错了手动改下拉即可。 <b>不勾也能用</b> —— 整合、可视化、画布都不依赖表位。</p>
+<p><b>列名一律用你表里的原始名</b>（v659 起）：系统不再把「客户经理名称」显示成「客户经理」这类改名。原来的「列名对号入座 + 保存我的口径」界面已于 v659 移除，别再找它。</p>
+<h3>口径包（configs/profiles/*.json）</h3>
+<ul class="md"><li>口径包只描述三件事：<b>表位</b>（key + 中文名 + 文件名关键词）、<b>业务常量</b>（部门清单等）、<b>派生分析开关</b>（v659 起不再含列名映射）</li><li><b>不含任何机器路径</b> —— 路径是每台机器各填各的（配置中心）</li><li>用 <code>python 导出口径包.py</code> 可把现在在用的口径导出成一份配置包 → <code>configs/profiles/我的口径.json</code></li><li>口径包可整份复制给别人，也能直接编辑 JSON 改关键词</li><li>⚠ 口径包<b>不随发布包外发</b>（避免"装完看着像配置变了"的困惑）：换机器只走「拷 <code>datasource.json</code> + <code>config.json</code>」或「导整包 + 选根目录」两条路</li></ul>
+<h3>派生分析默认关闭</h3>
+<p><b>新装默认不跑派生</b>：7 张派生表（收入聚合、拜访清洗、人员字典等）若自动跑，新用户会因表结构 / 列名不匹配<b>一打开就报错</b>。 需要的派生结果用「6 工具 → 脚本」自己生成；要恢复自动跑，把口径包里的 <code>derived_enabled</code> 改成 <code>true</code> 即可 —— <code>config.DERIVED_ENABLED</code> 就是读它的。</p>
+</main>
+<footer>
+  本文档由 <code>生成可视化手册.py</code> 从 <code>可视化使用说明书.md</code> 渲染（零依赖，不改原文其它内容）。
+  版本号与「38 种图」会与本机代码自动核对；改了可视化功能，重跑一次 <code>python 生成可视化手册.py</code> 即同步。
+  38 张实拍样例图取自 <code>示例数据/图表样例/</code>（应用内查看时由 <code>/sample_imgs/</code> 提供，双击单独打开本文件时图不显示）。
+</footer>
+</body>
+</html>

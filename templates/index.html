@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数据整合分析系统</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css?v=765">
+  <link rel="stylesheet" href="/static/vendor/codemirror.css">
+  <link rel="stylesheet" href="/static/vendor/foldgutter.css">
+</head>
+<body>
+  <div class="pg-grain" aria-hidden="true"></div>
+  <div class="app">
+
+    <!-- ═══ 顶部管线 ═══ -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="wordmark">数据整合分析系统</span>
+        <span class="brand-sub">Load · Join · Analyze · Split</span>
+      </div>
+      <nav class="steps" id="stepsNav" aria-label="处理步骤">
+        <button class="pstep" data-step="load"><i class="step-idx">1</i><b>数据源</b><small>Data</small></button>
+        <span class="pconn"></span>
+        <button class="pstep" data-step="join"><i class="step-idx">2</i><b>整合</b><small>Join</small></button>
+        <span class="pconn"></span>
+        <button class="pstep" data-step="analyze"><i class="step-idx">3</i><b>分析</b><small>Analyze</small></button>
+        <span class="pconn"></span>
+        <button class="pstep" data-step="viz"><i class="step-idx">4</i><b>可视化</b><small>Chart</small></button>
+        <span class="pconn"></span>
+        <button class="pstep" data-step="split"><i class="step-idx">5</i><b>拆分</b><small>Split</small></button>
+        <span class="pconn"></span>
+        <button class="pstep" data-step="scripts"><i class="step-idx">6</i><b>工具</b><small>Tools</small></button>
+
+        <span class="pconn"></span>
+        <button class="pstep" data-step="changelog"><i class="step-idx">7</i><b>更新</b><small>Log</small></button>
+
+        <span class="pconn"></span>
+        <!-- IT-362：第 8 页「使用说明」——随查随看的文档页，不参与上面 1~7 的处理流程进度 -->
+        <button class="pstep" data-step="docs"><i class="step-idx">8</i><b>使用说明</b><small>Docs</small></button>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="btn ghost sm" id="wzOpen" title="数据源向导：载入示例数据 或 选择自己的数据文件（新用户从这里开始）">🧭 数据源向导</button>
+        <span class="env-chip" id="envChip" title="运行环境">—</span>
+        <span class="top-status" id="topStatus">
+          <button type="button" class="top-pill" id="topPill" title="系统状态 · 点击展开明细"><span class="tp-dot"></span><span class="tp-ver" id="tpVer">v700</span><span class="tp-caret">▾</span></button>
+          <div class="top-status-dd" id="topStatusDd">
+            <div class="ts-row"><span class="k">版本</span><span class="v" id="tsVer">v700</span></div>
+            <div class="ts-row"><span class="k">运行环境</span><span class="v" id="tsEnv">本地</span></div>
+            <div class="ts-row"><span class="k">端口</span><span class="v">5002</span></div>
+            <div class="ts-row"><span class="k">运行状态</span><span class="v ok" id="tsState">就绪</span></div>
+            <div class="ts-hr"></div>
+            <div class="ts-actions">
+              <button type="button" class="btn ghost sm" id="tsClearCfg" title="清空浏览器里保存的本地缓存（画布工作流/模板）">清缓存</button>
+              <button type="button" class="btn ghost sm" id="tsReload" title="刷新页面">刷新</button>
+            </div>
+          </div>
+        </span>
+      </div>
+    </header>
+
+    <!-- ═══ 步骤内容 ═══ -->
+    <main class="stage">
+
+      <!-- ─── 01 数据源 · 工作台本体 ─── -->
+      <!-- IT-313：加载页就是「数据源工作台」本身（原来那个全屏覆盖层搬到这里，不再弹层遮挡）。
+           左栏 = 选表（清单 / 状态 / 全部读取 / 数据根目录 / 加载方案）
+           右栏 = 一个页签区（数据预览 / 表单编辑 / JSON 高级 / 缓存管理）+ 底部折叠的「内存与动作」
+           设计依据：用户 2026-09-18 定稿 —— 两栏（不是三栏），预览做成页签里的第一个，
+           内存动作收在右栏底部；「▶ 全部读取」取代原来的「开始加载」。 -->
+      <section class="pane" id="pane-load">
+        <div class="ld-work">
+
+          <!-- ═══ 左栏：数据源清单（单表模式专用；主配置模式下整体收起，内容区占满整宽 IT-324）═══ -->
+          <aside class="ds-side">
+            <div class="ds-side-hd">
+              <b>数据源</b>
+              <span class="spacer"></span>
+              <button type="button" class="btn ghost xs" id="dsNewTable" title="新增一张表">＋ 新增表</button>
+              <button type="button" class="btn ghost xs" id="dsReloadList" title="重新读取配置与文件状态">↻</button>
+            </div>
+            <button class="btn primary ld-allread" id="loadBtn" title="按左栏登记的数据源，一次性读取全部表与派生表"><span class="blabel">▶ 全部读取</span><span class="bload hide"><i class="spin"></i><em>加载中…</em></span></button>
+            <input class="ds-search" id="dsSearch" placeholder="🔍 搜索表…" spellcheck="false" autocomplete="off">
+            <div class="ds-list" id="dsList"><div class="ph">加载中…</div></div>
+            <div class="ds-side-ft">
+              <div class="ds-base-row">
+                <span class="ds-base-k">数据根目录</span>
+                <span class="spacer"></span>
+                <button type="button" class="btn ghost xs" id="dsBaseEdit" title="换电脑只改这一处，所有表跟着走">修改</button>
+              </div>
+              <div class="ds-base-v" id="dsBaseVal">—</div>
+              <div class="ds-side-plans">
+                <button type="button" class="ds-plan-tog" id="ldPlansToggle" title="存好的文件清单，一键载入"><i class="chev">▸</i>我的加载方案<span class="cnt" id="ldPlanCnt">0</span></button>
+                <div class="ld-plans hide" id="ldPlans">
+                  <div class="ld-plans-h">
+                    <span class="mut sm">存好的文件清单 · 下次一键载入</span>
+                    <span class="spacer"></span>
+                    <button type="button" class="btn ghost xs" id="ldPlanNew" title="用向导选文件夹、勾文件，然后存成方案">＋ 新建</button>
+                  </div>
+                  <div class="ld-plans-list" id="ldPlansList"></div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- ═══ 右栏：面包屑 + 页签区 + 底部动作 ═══ -->
+          <main class="ds-main">
+            <!-- IT-320：面包屑 —— 只在「单表视图」显示。它同时兼任「这张表的工具条」：
+                 左边告诉你在哪（点「主配置」回去），右边放这张表的读/重读/清缓存（就近，不用再翻页签） -->
+            <!-- IT-329：**标识行**（两个模式共用同一行，不再各占一行）——
+                 左半按模式切换：单表 = 面包屑 + 读/重读/清缓存；主配置 = 「主配置 · 整份」+ 汇总 + 导入/导出。
+                 右半固定：未保存标记 + 切换按钮 + 保存按钮 → **按钮永远在同一行、同一位置**。
+                 用户 2026-09-20：「切换至主配置 / 保存这张表 看着不显眼，是不是可以再上面那一排」→ 从页签行搬上来。 -->
+            <div class="ds-crumb" id="dsCrumb">
+              <span class="ds-crumb-grp" id="dsCrumbSingle">
+                <button type="button" class="ds-crumb-back" id="dsCrumbMain" title="回到主配置（整份 · 所有表）">
+                  <span class="ic">🗂</span>主配置
+                </button>
+                <span class="sep">›</span>
+                <span class="cur" id="dsCrumbCur">—</span>
+                <span class="ds-chip" id="dsCrumbState">—</span>
+                <span class="vsep"></span>
+                <button type="button" class="btn ghost xs" id="dsCrumbRead" title="按这份配置读一次（有缓存就用缓存）">▶ 读</button>
+                <button type="button" class="btn ghost xs" id="dsCrumbRe" title="忽略缓存，重读源文件">↻ 重读</button>
+                <button type="button" class="btn ghost xs danger" id="dsCrumbClear" title="只清这张表的缓存；下次读时重新生成">清缓存</button>
+                <!-- IT-420：数据体检 —— 点了才跑（大表自动跑太重），扫每列点名「null: / 无前缀 / 空白」混杂档 -->
+                <button type="button" class="btn ghost xs" id="dsCrumbInspect" title="数据体检：检查每列取值形态是否混杂（如 null: 前缀、带前缀与无前缀混用、空白）——只报告，不改数据">🔍 体检</button>
+              </span>
+              <span class="ds-crumb-grp hide" id="dsCrumbMainCfg">
+                <span class="ds-crumb-tag"><span class="ic">🗂</span>主配置</span>
+                <span class="ds-mainstat" id="dsNavStat">—</span>
+                <!-- IT-347：4 个页签从下面那行**搬上来**（用户 2026-09-22：「这2行放1行吧」）——
+                     主配置模式下下面那行整行收掉，一屏只占一行；单表模式的 3 个页签仍在下行。 -->
+                <span class="ds-mtabs hide" id="dsMainTabs">
+                <button type="button" class="ds-mtab active" data-ds-mtab="all" title="所有表一张总表：读哪个文件 / 哪个 Sheet / 取哪几列 / 内存与缓存，行内「配置 →」就地展开"><span class="ic">▤</span>全部表</button>
+                <button type="button" class="ds-mtab" data-ds-mtab="data" title="整份 JSON + 按表分类的目录，点表定位；可一键格式化"><span class="ic">{ }</span>数据结构</button>
+                <button type="button" class="ds-mtab" data-ds-mtab="overview" title="每张表的档案卡：规模 / 来源 / 内存 / 缓存（重名提醒）"><span class="ic">▦</span>表概况</button>
+                <button type="button" class="ds-mtab" data-ds-mtab="globals" title="机器相关（数据根目录/输出目录/缓存） + 统计口径（拜访·商机·公开市场的统计区间）"><span class="ic">⚙</span>全局设置</button>
+              </span>
+                <span class="vsep"></span>
+                <button type="button" class="btn ghost xs hide" id="dsImportBtn" title="导入一份配置：新的「整合配置」或老的「数据源配置」都能认">⬆ 导入</button>
+                <button type="button" class="btn ghost xs hide" id="dsExportBtn" title="导出配置：一份 JSON 同时装「数据源 + 全局口径」（含本机数据根目录，换机器导入后改那一处即可）">⬇ 导出</button>
+                <input type="file" id="dsImportFile" accept=".json" class="hide">
+              </span>
+              <span class="spacer"></span>
+              <!-- IT-318/IT-329：未保存标记 + 切换开关 + 统一保存按钮（三件固定在标识行右端） -->
+              <span class="ds-dirty hide" id="dsDirty" title="改动还没落盘">● 有改动未保存</span>
+              <button type="button" class="ds-mainbtn" id="dsMainCfgBtn" aria-pressed="false"
+                      title="主配置 = 整份配置（所有表 + 数据根目录 + 输出目录）。点一下切过去；再点一下回到单张表，或者直接点左栏那张表。">
+                <span class="ic">🗂</span><span class="tx">切换至主配置</span>
+              </button>
+              <button type="button" class="btn primary xs ds-save" id="dsSaveNow"
+                      title="保存当前视图的配置（在 JSON 编辑器里 ⌘/Ctrl+S 同效）">💾 保存这张表</button>
+            </div>
+
+            <div class="ds-tabs">
+              <button type="button" class="ds-tab active" data-ds-tab="view">数据</button>
+              <button type="button" class="ds-tab" data-ds-tab="form">配置</button>
+              <button type="button" class="ds-tab" data-ds-tab="json">JSON · 高级</button>
+              <span class="spacer"></span>
+            </div>
+
+            <!-- ① 数据预览：没数据时是欢迎态，有数据时是「已加载的表」，选中某张表就看它的数据 -->
+            <div class="ds-pane" id="dsPaneView">
+              <div id="dsWelcome">
+                <div class="ld-hero">
+                  <div class="ld-hero-head">
+                    <b>从哪儿开始？</b>
+                    <span class="mut sm">文件只在本机处理，不上传任何服务器</span>
+                  </div>
+                  <div class="ld-cards">
+                    <button type="button" class="ld-card on" id="ldBigImport">
+                      <span class="kc">📁</span>
+                      <span class="kt">加载我现有的表格</span>
+                      <span class="kd">选一个文件夹，系统扫描里面的 Excel / CSV，你勾选要用的；<b>可存成「加载方案」，下次一键载入</b>。</span>
+                      <span class="ka">选文件夹 →</span>
+                    </button>
+                    <button type="button" class="ld-card" id="ldBigSample">
+                      <span class="kc">⚡</span>
+                      <span class="kt">载入示例数据</span>
+                      <span class="kd">零配置，立刻能试整合、可视化、看板。第一次打开推荐先点这个。</span>
+                      <span class="ka">一键载入 →</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="card ld-next">
+                  <div class="ld-next-hd">
+                    <b>数据进来之后</b>
+                    <span class="mut sm">四步随时可点，不必按顺序</span>
+                  </div>
+                  <div class="ld-next-grid">
+                    <button type="button" class="ld-nx" data-goto="join">
+                      <b><i class="nxi">2</i>整合</b><span>多张表按客户编号拼成一张宽表</span></button>
+                    <button type="button" class="ld-nx" data-goto="analyze">
+                      <b><i class="nxi">3</i>分析</b><span>选表算指标，或直接交给 AI 问</span></button>
+                    <button type="button" class="ld-nx" data-goto="viz">
+                      <b><i class="nxi">4</i>可视化</b><span>拖字段出图、存进图表库、拼看板</span></button>
+                    <button type="button" class="ld-nx" data-goto="split">
+                      <b><i class="nxi">5</i>拆分</b><span>按某列的取值拆成多个文件下发</span></button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="dsViewBody" class="hide"></div>
+            </div>
+
+            <div class="ds-pane hide" id="dsPaneForm"><div class="ph">← 从左栏选一张表开始</div></div>
+            <div class="ds-pane hide" id="dsPaneJson"></div>
+            <!-- IT-318：主配置视图（整份 JSON + 全局设置）。它是右栏的"另一个视图"，
+                 与四个单表页签互斥 —— 由 #dsMainCfgBtn 切换。 -->
+            <div class="ds-pane hide" id="dsPaneMain"></div>
+            <!-- IT-340：原「🧮 口径与显示」页签**整体撤掉**，内容全部并入「⚙ 全局设置」页签。
+                 用户 2026-09-21：「我的意思是整合与显示就不要了」+「这个表为自己选择路径，读取本地表格吧」
+                 「拜访处理……放工具里面」「部门合并也是一个json吧，都放数据结构呢？排序也是json吧？」
+                 「中文名-变量名……重复了吧？」「（真实列名）在表概况里面是不是可以融合进去」。
+                 分工：统计区间/部门归并/销售部门/排序清单/维度排序/数据集中文名 → 「⚙ 全局设置」（同一份 config.json、
+                 同一个保存按钮）；拜访处理默认值 → 「工具 · 拜访处理」页；真实列名 → 「表概况」页。 -->
+
+            <!-- 底部常驻：上传 / 剪贴板（它们产出的就是"待预览的数据"，跟预览放一起） -->
+            <div class="ds-view-foot">
+              <button class="btn ghost xs" id="ldImportBtn" title="直接选文件上传（可多选）。这种方式不记路径，关掉系统后需要重新选；想让下次一键加载，请用左栏的「加载我现有的表格」存成方案。">⬆ 上传文件</button>
+              <input type="file" id="ldImportFile" accept=".xlsx,.xls,.csv" multiple class="hide">
+              <button class="btn ghost xs" id="ldClipBtn" title="把剪贴板里的表格（从 Excel/WPS 直接复制）读成一张表">📋 读取剪贴板</button>
+              <button class="btn ghost xs" id="loadBrowse" title="按表浏览已加载的数据">🧭 浏览数据</button>
+              <span class="spacer"></span>
+              <span class="mut sm" id="dsViewSub"></span>
+            </div>
+
+            <!-- 底部折叠：「内存与动作」——属于"对整批数据"的操作，跟单表配置分开 -->
+            <div class="ld-mem" id="ldMemBar">
+              <button type="button" class="ld-mem-hd" id="ldMemToggle" aria-expanded="false">
+                <i class="chev">▸</i><b>内存与动作</b>
+                <span class="mut sm" id="ldMemSub">还没有数据</span>
+                <span class="spacer"></span>
+                <span class="mut sm ld-mem-tip">重算派生 · 刷新已加载 · 释放内存</span>
+              </button>
+              <div class="ld-mem-body hide" id="ldMemBody">
+                <div class="load-progress hide" id="loadProgress">
+                  <div class="progress-head"><i></i><span class="progress-name">准备中…</span><span class="progress-pct">0%</span></div>
+                  <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:0%"></div></div>
+                  <div class="progress-sub"></div>
+                </div>
+                <div class="actions-row">
+                  <label class="inline-chk" title="缓存新鲜度：源 Excel 比缓存新就自动重读"><input type="checkbox" id="loadFresh" checked><span>自动识别本地文件改动</span></label>
+                  <label class="inline-chk" title="无视缓存，强制重读真实源文件并刷新缓存"><input type="checkbox" id="loadForce"><span class="accent-tag">强制刷新真实文件</span></label>
+                  <span class="spacer"></span>
+                  <button class="btn ghost" id="ldRefreshBtn" title="重读已加载的源表，源文件新增数据后无需刷新整页即可同步">↻ 刷新已加载</button>
+                  <button class="btn ghost" id="deriveBtn" title="改口径（部门归并/销售部门/排序清单等）后只重算派生表（收入聚合/拜访清洗/人员字典），不重读源文件，最快"><span class="blabel">↻ 重算派生</span><span class="bload hide"><i class="spin"></i><em>重算中…</em></span></button>
+                  <button class="btn ghost danger hide" id="ldFreeSelBtn" title="释放勾选的表内存（可多选）">🧹 释放选中 <span id="ldFreeSelCnt">0</span></button>
+                  <button class="btn ghost danger" id="ldFreeAllBtn" title="释放全部表内存（回到未加载状态）">🧹 释放全部</button>
+                </div>
+                <div class="mem-strip hide" id="memStrip">
+                  <span class="ms-item hot" title="Python 进程 RSS">进程总内存 <b id="msProcess">—</b></span>
+                  <span class="ms-item" title="全部表 DataFrame 深度统计">表占用内存 <b id="msTables">—</b></span>
+                  <span class="ms-item" title="占用最大的单张表">最大单表 <b id="msMax">—</b></span>
+                  <span class="spacer"></span>
+                  <button class="btn ghost xs" id="memRefresh">↻ 刷新</button>
+                </div>
+              </div>
+            </div>
+          </main>
+
+        </div><!-- /ld-work -->
+      </section>
+
+      <!-- ─── 02 整合 ─── -->
+      <section class="pane hide" id="pane-join">
+
+        <!-- ═══ 画布模式（新 · KN 风格） ═══ -->
+        <div class="cv3" id="canvasMode">
+          <!-- 节点库 -->
+          <aside class="cv3-lib" id="cvLib">
+            <div class="cv3-lib-head">
+              <div class="cv3-lib-viewbar" id="cvLibViewbar" role="tablist">
+                <span class="cv3-lib-view on" data-v="method" role="tab">方法</span>
+                <span class="cv3-lib-view" data-v="node" role="tab" title="仅列节点方法（生成独立节点）">节点</span>
+                <span class="cv3-lib-view" data-v="source" role="tab">数据源</span>
+                <span class="cv3-lib-view" data-v="tpl" role="tab">模板</span>
+              </div>
+              <span class="spacer"></span>
+              <button type="button" class="btn ghost xs" id="cvLibMin" title="最小化靠左（40px 窄条）">◀</button>
+              <input type="file" id="cvTplImport" class="hide" accept=".json,application/json">
+            </div>
+            <div class="cv3-lib-pane" id="cvMethodPane">
+              <div class="cv3-lib-search">
+                <input type="text" id="cvLibSearch" class="wb-minp" placeholder="⌕ 搜索方法…" autocomplete="off">
+              </div>
+              <div class="cv3-lib-tabs" id="cvLibTabs" role="tablist"></div>
+              <div class="cv3-lib-body" id="cvLibBody"></div>
+            </div>
+            <div class="cv3-lib-pane hide" id="cvNodePane">
+              <div class="cv3-lib-search">
+                <input type="text" id="cvNodeSearch" class="wb-minp" placeholder="⌕ 搜索节点方法…" autocomplete="off">
+              </div>
+              <div class="cv3-lib-body" id="cvNodeBody"></div>
+            </div>
+            <div class="cv3-lib-pane hide" id="cvSrcPane">
+              <button type="button" class="cv3-src-quick hot" data-act="clip"><span class="q-ic">▣</span><span class="q-tx">从剪贴板粘贴成新表<small>高频 · 直接建表</small></span></button>
+              <button type="button" class="cv3-src-quick" data-act="file"><span class="q-ic">⬒</span><span class="q-tx">从文件加载…</span></button>
+              <!-- IT-322：通用数据源节点 —— 不预选任何表，先落到画布再选来源（用户 2026-09-19：
+                   「在高级里面直接做一个通用的、不选任何表的一个表…其实不是增加新功能，就是加一个快捷键」） -->
+              <button type="button" class="cv3-src-quick" id="cvSrcBlank"
+                      title="往画布放一个「通用数据源」节点：不预先指定表，落地后立刻弹出选表菜单（等同节点上的「⇄ 换源」）">
+                <span class="q-ic">▤</span><span class="q-tx">通用数据源<small>不预选表 · 落地后再选来源</small></span>
+              </button>
+              <div class="cv3-src-title">已加载的表 <small id="cvSrcCount">0</small><button type="button" class="cv3-src-refresh" id="cvRefreshBtn" title="刷新已加载数据，源表有新增后无需整页刷新">↻ 刷新</button></div>
+              <div class="cv3-src-list" id="cvSrcList"></div>
+              <button type="button" class="cv3-src-quick wide" data-act="addall"><span class="q-ic">＋</span><span class="q-tx">全部加入画布</span></button>
+            </div>
+            <div class="cv3-lib-pane hide" id="cvTplPane">
+              <div class="cv3-tpl-acts">
+                <button type="button" data-act="save">＋ 保存为模板</button>
+                <button type="button" data-act="imp">导入</button>
+                <button type="button" data-act="exp">导出</button>
+              </div>
+              <div class="cv3-tpl-list" id="cvTplList"></div>
+            </div>
+            <div class="cv3-lib-minbar" id="cvLibMinBar">
+              <span class="mini-ic">◧</span>
+              <span class="mini-txt">资源视图</span>
+            </div>
+          </aside>
+
+          <!-- 画布区 -->
+          <div class="cv3-canvas-wrap">
+            
+            <div class="cv3-canvas-row">
+            <div class="cv3-canvas" id="cvCanvas">
+            <div class="cv3-tbwrap" id="cvTbWrap">
+              <!-- IT-344：工具栏可收起 —— 用户 2026-09-22：「整 合里面的画布最上方这一块，我感觉非常占地方，
+                   要不然就跟下面的地图一样，给它缩小成一个按钮…我点开可以去看里面的信息，目的是为了节省画布的空间」 -->
+              <button type="button" class="cv3-tb-toggle" id="cvTbToggle" title="展开 / 收起工具栏（撤销 · 美化 · 示例 · 工作流 · 缩放）" aria-label="工具栏开关">⚙ 工具</button>
+            <div class="cv3-toolbar">
+              <!-- IT-298：工具栏不再单独放「剪贴板」——它与左栏「数据源」面板里的「▣ 从剪贴板粘贴成新表」
+                   是同一个功能，数据入口统一在左栏，工具栏只留“编排 / 运行 / 视图”。 -->
+              <div class="cv3-tb-group">
+                <button type="button" class="cv3-tb-btn" id="cvUndo" title="撤销" aria-label="撤销">↩<span class="tip" role="tooltip">撤销</span></button>
+                <button type="button" class="cv3-tb-btn" id="cvRedo" title="重做" aria-label="重做">↪<span class="tip" role="tooltip">重做</span></button>
+                <span class="cv3-tb-sep"></span>
+                <button type="button" class="cv3-tb-btn" id="cvSelect" title="框选" aria-label="框选">▢<span class="tip" role="tooltip">框选</span></button>
+                <button type="button" class="cv3-tb-btn" id="cvCopyBtn" title="复制选中" aria-label="复制选中">⧉<span class="tip" role="tooltip">复制选中</span></button>
+                <button type="button" class="cv3-tb-btn" id="cvPasteBtn" title="粘贴" aria-label="粘贴">⤓<span class="tip" role="tooltip">粘贴</span></button>
+                <button type="button" class="cv3-tb-btn" id="cvAlign" title="对齐" aria-label="对齐">⬚<span class="tip" role="tooltip">对齐</span></button>
+                <button type="button" class="cv3-tb-btn tb-txt" id="cvLayout" title="一键美化：按数据流拓扑自动分层排版">↯ 美化<span class="tip" role="tooltip">一键美化 · 拓扑分层排版</span></button>
+              </div>
+              <div class="cv3-tb-group gt run-g">
+                <!-- IT-278：示例工作流——一键生成「表 → 字符串表达式 → 列表达式」串接演示（基于当前已加载的第一张表的真实列名），
+                     让新用户一眼看懂「表用节点生成新表之后，怎么在新表上继续套方法运算」。 -->
+                <button type="button" class="cv3-tb-btn tb-txt" id="cvDemo" title="载入示例工作流：表 → 字符串表达式 → 列表达式（用当前已加载的第一张表的真实列名自动生成）">✦ 示例<span class="tip" role="tooltip">一键载入演示：表 → 字符串表达式 → 列表达式，串好后点「运行」看结果</span></button>
+                <button type="button" class="cv3-tb-btn run" id="cvRun"><span class="blabel">▶ 运行 <kbd class="kb">⌘⏎</kbd></span><span class="tip" role="tooltip">运行全部 · 含重算（⌘/Ctrl+Enter）</span></button>
+                <span class="cv3-tb-sep"></span>
+                <!-- IT-298：保存/加载/导出/导入 属于「工作流文件」操作（低频、且容易和「运行」混淆），
+                     收进一个下拉；按钮 id 与两个 file input 都保持原样，脚本与快捷键不受影响。 -->
+                <span class="cv3-wf-wrap">
+                  <button type="button" class="cv3-tb-btn tb-txt" id="cvWfMenuBtn" title="工作流文件：保存 / 加载 / 导出 / 导入">工作流 <b class="wfb">▾</b></button>
+                  <div class="cv3-wf-menu hide" id="cvWfMenu" role="menu">
+                    <button type="button" class="cv3-wf-item" id="cvSave" title="把当前画布（含全部页签）保存到浏览器本地">💾 保存工作流</button>
+                    <button type="button" class="cv3-wf-item" id="cvLoadBtn" title="从浏览器本地记录里恢复工作流">📂 加载工作流</button>
+                    <button type="button" class="cv3-wf-item" id="cvExport" title="导出为 .json 文件（可发给同事 / 换机器用）">⬇ 导出为 .json</button>
+                    <button type="button" class="cv3-wf-item" id="cvImportBtn" title="从 .json 文件导入工作流">⬆ 从 .json 导入</button>
+                  </div>
+                </span>
+                <input type="file" id="cvLoad" class="hide" accept=".json,application/json">
+                <input type="file" id="cvImport" class="hide" accept=".json,application/json">
+              </div>
+              <span class="spacer"></span>
+              <div class="cv3-zoom">
+                <button type="button" class="cv3-tb-btn" id="cvZoomOut" title="缩小" aria-label="缩小">−<span class="tip" role="tooltip">缩小</span></button>
+                <span class="cv3-zoom-val" id="cvZoomVal">100%</span>
+                <button type="button" class="cv3-tb-btn" id="cvZoomIn" title="放大" aria-label="放大">＋<span class="tip" role="tooltip">放大</span></button>
+                <button type="button" class="cv3-tb-btn" id="cvZoomFit" title="适应视图" aria-label="适应视图">⤢<span class="tip" role="tooltip">适应视图</span></button>
+              </div>
+            </div>
+            </div>
+              <div class="cv3-canvas-inner" id="cvCanvasInner">
+                </div>
+              <div class="cv3-minimap" id="cvMinimap">
+                <div class="cv3-minimap-title">地图<button type="button" class="cv3-mag-close" id="cvMagClose" title="隐藏地图" aria-label="隐藏地图">✕</button></div>
+                <div class="cv3-minimap-view" id="cvMinimapView"></div>
+              </div>
+              <button type="button" class="cv3-mag-toggle" id="cvMagToggle" title="显示/隐藏小地图">◉ 地图</button>
+              <div class="cv3-hover hide" id="cvHover"></div>
+              <!-- JOIN 配置右侧抽屉（IT-051/043/044）：选中 JOIN 节点滑出 -->
+              <div class="cv3-jdrawer" id="cvJDrawer"></div>
+              <!-- 方法配置面板（IT-053/054/096）：放在画布容器内，.gen 用 absolute 定位天然贴画布右缘 -->
+              <div class="cv3-cfg hide" id="cvCfg" role="dialog" aria-label="方法配置"></div>
+              <div class="cv3-legend">
+                <span class="cv3-legend-item ok">成功</span>
+                <span class="cv3-legend-item err">失败</span>
+                <span class="cv3-legend-item warn">阻塞</span>
+                <span class="cv3-legend-item run">计算中</span>
+                <span class="cv3-legend-item idle">未配置</span>
+              </div>
+            </div>
+            <!-- 表格展示区（IT-015/017）：并入画布列内部、与画布同宽；标签页：结果/统计/流变量 -->
+            <div class="cv3-display" id="cvDisplay">
+              <div class="cv3-drag" id="cvDispDrag" title="拖拽调整高度（150px~50%）" aria-hidden="true"></div>
+              <div class="cv3-minbar" id="cvDispMinBar">▴ <b id="cvDispMinT">结果预览</b> · 点击向上展开</div>
+              <div class="cv3-display-head">
+                <div class="cv3-tabs" id="cvTabs">
+                  <button type="button" class="cv3-tab on" data-tab="result">表格</button>
+                  <button type="button" class="cv3-tab" data-tab="stats">统计</button>
+                  <button type="button" class="cv3-tab" data-tab="flow">流变量</button>
+                </div>
+                <div class="cv3-cvtabs" id="cvCvTabs" role="tablist"></div>
+                <span class="cv3-display-title" id="cvDisplayTitle">未选择节点</span>
+                <!-- IT-436：多输出节点（Python 一次 return 多张）→ 这里出现「输出 1 / 输出 2」切换 -->
+                <span class="cv3-outtabs hide" id="cvOutTabs"></span>
+                <span class="mut sm" id="cvDisplayMeta"></span>
+                <span class="cv3-cfg-note hide" id="cvCfgInputTip"></span>
+                <span class="spacer"></span>
+                <button type="button" class="btn ghost xs" id="cvDisplayCopy" title="复制结果表（多列，可直接粘贴进 Excel）">⧉<span class="tip" role="tooltip">复制结果表</span></button>
+                <span class="wb-dwrap"><button type="button" class="btn ghost xs" id="cvDisplayDl" title="下载结果表（默认 Excel 宋体9号计隔行浅色）">↓ <b class="wb-dcaret">▾</b><span class="tip" role="tooltip">下载结果表（默认 Excel 宋体9号计隔行浅色）</span></button><div class="wb-dmenu hide" id="cvDispDlMenu"><button type="button" class="wb-ditem" data-fmt="xlsx">下载 Excel (.xlsx)</button><button type="button" class="wb-ditem" data-fmt="csv">下载 CSV (.csv)</button></div></span>
+                <button type="button" class="btn ghost xs" id="cvDispRerun" title="重算此节点">⟳<span class="tip" role="tooltip">重算此节点</span></button>
+                <button type="button" class="btn ghost xs" id="cvDispFilter" title="筛选行">◎<span class="tip" role="tooltip">筛选行</span></button>
+                <button type="button" class="btn ghost xs" id="cvDispSort" title="按列排序（点列头切换）">⇅<span class="tip" role="tooltip">按列排序 · 点列头切换</span></button>
+                <button type="button" class="btn ghost xs" id="cvDispCols" title="列显示（可折叠）">▤<span class="tip" role="tooltip">列显示（可折叠）</span></button>
+                <button type="button" class="cv3-disp-pos" id="cvDispPos" title="预览位置：下方 / 右侧（宽屏省高度），选择会记住">▥<span class="tip" role="tooltip">预览位置：下方 / 右侧</span></button>
+                <button type="button" class="cv3-disp-min" id="cvDispMin" title="最小化到最底部">─</button>
+              </div>
+              <div class="cv3-filter hide" id="cvDispFilterBar">
+                <span class="mut sm">筛选：</span>
+                <input type="text" id="cvDispFilterInput" placeholder="输入关键词，匹配任意列…" autocomplete="off">
+                <button type="button" class="btn ghost xs" id="cvDispFilterClear">清空</button>
+              </div>
+              <div class="cv3-cols hide" id="cvColPanel"></div>
+              <!-- IT-297：JOIN 节点专用——预览区顶部列出「这次关联用到哪几路输入、各自用什么键」 -->
+              <div class="cv-join-inputs hide" id="cvJoinInputs"></div>
+              <div class="cv3-display-body" id="cvDisplayBody">
+                <div class="ph"><b>还没有选表</b>：到左侧「数据源」把表拖进画布（或直接点表名加入），这里就会显示这张表<br><span class="mut sm">表进来后，再拖「方法」节点连起来，点「▶ 运行」就能一步步算到结果。</span></div>
+              </div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── 04 分析 ─── -->
+      <section class="pane hide" id="pane-analyze">
+        <div class="ana-layout">
+          <!-- 左栏：分析上下文（统一面板） -->
+          <aside class="ana-side">
+            <div class="ana-panel">
+              <div class="ana-panel-h">
+                <span class="ana-logo">◈</span>
+                <div class="ana-panel-t"><b>分析上下文</b><small>CONTEXT</small></div>
+              </div>
+
+              <!-- ① 分析表 -->
+              <div class="ana-sec">
+                <div class="ana-sec-h"><span class="ana-step">①</span><b>分析表</b><span class="mut sm">默认 02 整合结果</span></div>
+                <div class="ana-pick">
+                  <span class="ana-pick-ic">▤</span>
+                  <select id="aiTable" title="交给 AI 分析的表，默认 = 02 整合结果（宽表），也可选任意已加载表"></select>
+                  <button class="ana-refresh" id="anaRefreshBtn" title="刷新已加载数据，源表有新增后无需整页刷新">↻</button>
+                </div>
+                <button class="btn primary block" id="aiQuick"><span class="blabel">🤖 交给 AI 分析</span><span class="bload hide"><i class="spin"></i><em>分析中…</em></span></button>
+                <span class="mut sm ana-hint">换表后自动开启新对话</span>
+              </div>
+
+              <!-- ② 表信息 -->
+              <div class="ana-sec">
+                <div class="ana-sec-h"><span class="ana-step">②</span><b>表信息</b><span class="mut sm" id="aiMetaSize">—</span></div>
+                <div class="ai-meta" id="aiMetaCols"><span class="mut sm">选择表后自动列出列结构</span></div>
+              </div>
+
+              <!-- ③ 快捷问题 -->
+              <div class="ana-sec">
+                <div class="ana-sec-h"><span class="ana-step">③</span><b>快捷问题</b><span class="mut sm">点一下即问</span><span class="spacer"></span><button type="button" class="btn ghost xs" id="aiQuickEdit" title="增删自己的快捷问题（存进配置，换机器跟着走）">✎ 编辑</button></div>
+                <!-- IT-365：内置 5 条 + 用户自定义条（按表结构智能增减由 JS 渲染） -->
+                <div class="ai-quick" id="aiQuickChips"></div>
+              </div>
+
+              <!-- ④ AI 配置 -->
+              <div class="ana-sec ana-cfg-sec">
+                <div class="ana-sec-h"><span class="ana-step">④</span><b>AI 配置</b><span class="mut sm" id="aiCfgState">未配置</span><span class="spacer"></span><button type="button" class="btn ghost xs" id="aiCfgToggle">展开 ▾</button></div>
+                <div class="ai-cfg hide" id="aiCfgBox">
+                  <!-- IT-365：三步式 —— ① 选厂商（地址自动带出）② 选模型 ③ 只填密钥 -->
+                  <label title="选一个厂商，接口地址自动带出；选「自定义…」自己填">① 厂商
+                    <select id="aiVendor"><option value="">自定义…（自己填地址）</option></select>
+                  </label>
+                  <label title="选厂商后自动带出，也可以自己改">接口地址 <input type="text" id="aiBaseUrl" placeholder="选厂商后自动填，也可自己改" spellcheck="false"></label>
+                  <label title="按厂商列出常用模型；选「自定义…」可手输新模型名">② 模型
+                    <select id="aiModelSel"><option value="">自定义…（自己填模型名）</option></select>
+                    <input type="text" id="aiModel" class="hide" placeholder="如 gpt-4o-mini" spellcheck="false">
+                  </label>
+                  <label title="只有密钥必须自己填">③ 密钥 <input type="password" id="aiKey" placeholder="sk-..." autocomplete="off"></label>
+                  <label>温度 <input type="number" id="aiTemp" value="0.3" step="0.1" min="0" max="2"></label>
+                  <div class="ai-cfg-acts">
+                    <button class="btn primary sm" id="aiCfgSave">保存</button>
+                    <button class="btn ghost sm" id="aiCfgTest">测试连接</button>
+                    <span class="mut sm" id="aiCfgTip"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- 右栏：AI 对话 -->
+          <div class="ana-main">
+            <div class="ai-panel">
+              <div class="ai-head">
+                <div class="ai-head-l">
+                  <span class="ai-avatar">✦</span>
+                  <div class="ai-head-t"><b>AI 分析助手</b><small>基于所选表实时分析 · 可连续追问</small></div>
+                </div>
+                <span class="ai-status" id="aiStatus">● 就绪</span>
+                <button type="button" class="btn ghost xs" id="aiExportAll" title="把整段问答导出成一份 Word 报告">📄 导出对话</button>
+                <button type="button" class="btn ghost xs" id="aiClear" title="清空对话">🧹 清空</button>
+              </div>
+              <div class="ai-chat" id="aiChat">
+                <!-- 🔧 v761 欢迎态重做：从「一条小卡」升级为「能力面板」——推荐问题 + 四张能力卡，点击即填问题 -->
+                <div class="ai-welcome" id="aiWelcome">
+                  <div class="aiw-hero">
+                    <div class="ai-welcome-ic">✦</div>
+                    <b>开始一次数据洞察</b>
+                    <p>选好左侧的表，AI 结合表结构<b>实时作答</b>；像聊天一样连续追问，结论一键导出 Word。</p>
+                  </div>
+                  <!-- IT-365：AI 针对这张表生成的推荐问题（点一下即问，同表只生成一次） -->
+                  <div class="ai-reco" id="aiReco">
+                    <div class="ai-reco-h"><span>🎯 针对本表</span><span class="spacer"></span>
+                      <button type="button" class="btn ghost xs" id="aiRecoMore" title="让 AI 再换一批问题">↻ 换一批</button></div>
+                    <div class="ai-reco-body" id="aiRecoBody"><span class="mut sm">选表后自动按这张表生成推荐问题…</span></div>
+                  </div>
+                  <div class="aiw-caps">
+                    <div class="aiw-cap" data-q="按部门汇总收入并从高到低排名">
+                      <div class="aiw-cap-ic">📊</div><b>汇总与排名</b>
+                      <span>按维度聚合、从高到低排序，先看大盘</span></div>
+                    <div class="aiw-cap" data-q="找出数据里的异常值和缺失情况，并说明可能原因">
+                      <div class="aiw-cap-ic">🔍</div><b>查异常</b>
+                      <span>离群点、缺失值、不合理组合</span></div>
+                    <div class="aiw-cap" data-q="按月份看收入的变化趋势，指出增长和下滑明显的地方">
+                      <div class="aiw-cap-ic">📈</div><b>看趋势</b>
+                      <span>时间序列、环比变化、拐点</span></div>
+                    <div class="aiw-cap" data-q="给这份汇总写三句话结论，可以直接放进汇报">
+                      <div class="aiw-cap-ic">📝</div><b>写结论</b>
+                      <span>要点式输出，直接进汇报</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-input">
+                <input type="text" id="aiAsk" placeholder="追问 AI… 例如：按部门汇总收入并排名" spellcheck="false">
+                <button class="btn primary sm" id="aiSend" title="发送给 AI">发送</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── 05 拆分（多表按列分组 / 固定行数，迁移自「拆分工具」） ─── -->
+      <section class="pane hide" id="pane-split">
+        <!-- IT-415：顶部那条「引导条」已撤（用户 2026-09-28：「拆分里面还有这么一行，我不要了吧，
+             跟其他页面一样」）—— 它独占约 60px 且与其他页不一致。入口不能丢，所以把
+             「打开 Excel 批量工具」收进下面页签行的右端（一个小链接式按钮），功能照旧可达。 -->
+        <div class="split-layout">
+          <div class="split-cfg">
+            <div class="seg" id="splitSeg">
+              <button class="seg-btn active" data-m="column">按列分组拆分</button>
+              <button class="seg-btn" data-m="rows">固定行数拆分</button>
+              <a class="seg-xls" href="/excel/" target="_blank" rel="noopener"
+                 title="整理硬盘上的原始 Excel 文件（按多 Sheet 拆 / 合并 / 归档）——本页只处理已加载进系统的表">🗂 Excel 批量工具 ↗</a>
+            </div>
+            <!-- IT-365 F1：去掉与页签重复的面包屑行（信息三处重复 → 页签即导航） -->
+
+            <!-- ══ 按列分组 ══ -->
+            <div class="card split-card" id="splitColPanel">
+              <div class="card-head bar-title">
+                <span class="rt"><i class="sp-step">1</i><b>选表</b><span class="mut sm">多表 = 按 Sheet 拆分</span></span>
+                <span class="spacer"></span>
+                <button type="button" class="btn ghost sm" id="spColAll">全选</button>
+                <button type="button" class="btn ghost sm" id="spColNone">清空</button>
+                <button type="button" class="btn ghost sm" id="spRefreshBtn" title="刷新已加载数据，源表有新增后无需整页刷新">↻ 刷新</button>
+              </div>
+              <div class="card-body sp-body sp-grow">
+                <div class="msrc-grid sp-tbls" id="spTbls"><div class="ph">尚未加载表</div></div>
+              </div>
+
+              <div class="card-head bar-title">
+                <span class="rt"><i class="sp-step">2</i><b>共同列</b><span class="mut sm">只显示所选表都有的列</span></span>
+                <span class="spacer"></span>
+                <!-- IT-365 F2：「加载共同列」按钮已去掉 —— 勾选表后自动加载（防抖），这行只留状态提示 -->
+                <!-- IT-414c：状态提示试过提到这行，但「步骤名+副标题+状态」三段并排必挤（it291 抓到
+                     两处横向溢出）→ 放回下面 body，只把字号/行距收紧 -->
+              </div>
+              <div class="card-body sp-body">
+                <!-- IT-365 F3：配置项两列排布，左栏高度减半 -->
+                <div class="sp-grid2">
+                  <label>拆分列 <select id="spCol" disabled></select></label>
+                  <label>输出方式
+                    <select id="spOutForm">
+                      <option value="file">每值一个文件</option>
+                      <option value="bundle">合为一册·多 Sheet</option>
+                    </select></label>
+                  <label>文件后缀 <input id="spSuffix" placeholder="如 _2024"></label>
+                  <label>输出目录 <input id="spOutDir" placeholder="留空 = 系统输出目录"></label>
+                </div>
+                <div class="sp-hint mut sm" id="spCommonHint">先在上方勾选要拆分的表，选完自动加载共同列。</div>
+              </div>
+
+              <div class="card-head bar-title">
+                <span class="rt"><i class="sp-step">3</i><b>拆分值</b><span class="mut sm">不勾选 = 全部</span></span>
+                <span class="spacer"></span>
+                <button type="button" class="btn ghost sm" id="spValLoad">重新加载</button>
+                <button type="button" class="btn ghost sm" id="spValAll">全选</button>
+                <button type="button" class="btn ghost sm" id="spValNone">清空</button>
+              </div>
+              <div class="card-body sp-body">
+                <div class="sp-vals" id="spVals"><div class="ph">选好表与拆分列后加载</div></div>
+              </div>
+
+              <div class="split-acts">
+                <span class="mut sm" id="spRunHint"></span>
+                <button class="btn primary" id="spRunBtn"><span class="blabel">开始拆分</span><span class="bload hide"><i class="spin"></i><em>拆分中…</em></span></button>
+              </div>
+            </div>
+
+            <!-- ══ 固定行数 ══ -->
+            <div class="card split-card hide" id="splitRowsPanel">
+              <div class="card-head bar-title">
+                <span class="rt"><i class="sp-step">1</i><b>选表</b><span class="mut sm">每张表分别按段切分</span></span>
+                <span class="spacer"></span>
+                <button type="button" class="btn ghost sm" id="spRAll">全选</button>
+                <button type="button" class="btn ghost sm" id="spRNone">清空</button>
+              </div>
+              <div class="card-body sp-body sp-grow">
+                <div class="msrc-grid sp-tbls" id="spRTbls"><div class="ph">尚未加载表</div></div>
+              </div>
+
+              <div class="card-head bar-title"><span class="rt"><i class="sp-step">2</i><b>分段参数</b></span></div>
+              <div class="card-body sp-body">
+                <div class="panel-row wrap">
+                  <label>每份行数 <input type="number" id="spRRows" value="1000" min="1"></label>
+                  <label>文件后缀 <input id="spRSuffix" placeholder="如 _2024"></label>
+                </div>
+                <div class="panel-row wrap">
+                  <label class="sp-wide">输出目录 <input id="spROutDir" placeholder="留空 = 系统输出目录"></label>
+                </div>
+                <div class="sp-hint mut sm">每张表按 N 行切成若干段，每段一个文件，文件名含段号与行区间（如 第001段_数据第1-200行_表名.xlsx）。</div>
+              </div>
+
+              <div class="split-acts">
+                <button class="btn primary" id="spRRunBtn"><span class="blabel">开始拆分</span><span class="bload hide"><i class="spin"></i><em>拆分中…</em></span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="split-res">
+            <div class="card split-res-card">
+              <div class="card-head bar-title">
+                <span class="rt"><span class="res-ic">⤷</span>拆分结果</span>
+                <span class="spacer"></span>
+                <span class="mut sm" id="splitResMeta"></span>
+              </div>
+              <div class="summary" id="splitSum"></div>
+              <div id="splitResult" class="file-rows">
+                <!-- IT-365 F5：空态从一行灰字改成有用的小引导 -->
+                <div class="sp-guide">
+                  <div class="sp-guide-h">拆分三步走</div>
+                  <ol class="sp-guide-steps">
+                    <li><b>① 勾表</b>——左边选要拆的表（多选 = 按每个 Sheet 拆）</li>
+                    <li><b>② 选拆分列</b>——选完表会自动列出共同列</li>
+                    <li><b>③ 点「开始拆分」</b>——每个值一个文件（或多 Sheet 一册）</li>
+                  </ol>
+                  <div class="sp-guide-note mut sm">拆完的文件清单会出现在这里，可逐个下载或打包。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── 05 可视化（ECharts 拖拽图表：左选表拖字段 → 中选图配槽位 → 右出图） ─── -->
+      <section class="pane hide" id="pane-viz">
+        <div class="viz3">
+          <!-- ═══ 左栏：数据源 + 字段（可折叠，给图表更多空间） ═══ -->
+          <aside class="viz3-src" id="vizSrc">
+            <!-- IT-253：图表库（保存 / 一键还原 / 导出导入） -->
+            <div class="card viz-card" id="vizLibCard">
+              <div class="card-head bar-title">
+                <span class="rt">图表库<span class="mut sm" id="vizLibMeta"></span></span>
+                <span class="spacer"></span>
+                <button type="button" class="viz-src-fold" id="vizLibSave" title="把当前图表配置存进图表库，下次点一下就能还原重跑">＋ 存图</button>
+              </div>
+              <div class="viz-lib-body">
+                <div class="viz-lib-acts">
+                  <button type="button" class="viz-lib-act" id="dbOpen" title="从图表库挑几张拼成一屏（看板），可导出 PNG 直接贴进汇报">⊞ 组看板</button>
+                  <button type="button" class="viz-lib-act" id="vizLibExport" title="导出整个图表库为 JSON（备份 / 换机器再导入）">⭳ 导出</button>
+                  <button type="button" class="viz-lib-act" id="vizLibImport" title="从 JSON 导入图表库（同名同分类覆盖）">⭱ 导入</button>
+                </div>
+                <!-- IT-263：内置「示例配置」——38 种图各一条，点一下即还原，能直接看出每种图该怎么配字段 -->
+                <div class="viz-preset">
+                  <button type="button" class="viz-preset-h" id="vizPresetToggle" title="38 种图的推荐配置，点开照着点一下即可看到效果（需先导入示例数据）">
+                    <span class="vp-caret" id="vizPresetCaret">▸</span>示例配置
+                    <span class="mut sm" id="vizPresetMeta">38 种</span>
+                  </button>
+                  <div class="viz-preset-body hide" id="vizPresetBody">
+                    <div class="vp-tip mut sm" id="vizPresetTip">点一条即套用该配置（需先导入示例数据「全图型示例_经营明细.csv」）</div>
+                    <div id="vizPresetList"></div>
+                  </div>
+                </div>
+                <div class="viz-lib-form hide" id="vizLibForm">
+                  <input type="text" id="vizLibName" class="viz-col-search" placeholder="图表名称（如 月度收入TOP10）" spellcheck="false" autocomplete="off">
+                  <input type="text" id="vizLibCat" class="viz-col-search" list="vizLibCats" placeholder="分类（可空，如 月度经营）" spellcheck="false" autocomplete="off">
+                  <datalist id="vizLibCats"></datalist>
+                  <div class="viz-lib-form-act">
+                    <button type="button" class="btn primary xs" id="vizLibOk">保存</button>
+                    <button type="button" class="btn ghost xs" id="vizLibCancel">取消</button>
+                  </div>
+                </div>
+                <div class="viz-lib-list" id="vizLibList"></div>
+                <input type="file" id="vizLibFile" accept=".json,application/json" class="hide">
+              </div>
+            </div>
+            <div class="card viz-card">
+              <div class="card-head bar-title">
+                <span class="rt">数据源</span>
+                <span class="spacer"></span>
+                <button type="button" class="viz-refresh" id="vizRefreshBtn" title="刷新已加载数据，源表有新增后无需整页刷新">↻</button>
+                <button type="button" class="viz-src-fold" id="vizSrcFold" title="收起数据源，给图表更多空间">◂ 收起</button>
+              </div>
+              <div class="viz-src-body">
+                <select id="vizTable" class="wb-minp" title="选择要可视化的表"><option value="">选择数据表…</option></select>
+                <div class="viz-col-search-w"><input type="search" id="vizColSearch" class="viz-col-search" placeholder="搜索字段（中文名 / 原列名）…" spellcheck="false" autocomplete="off"></div>
+                <div class="viz-col-head"><span>字段</span><span class="mut sm" id="vizColMeta"></span></div>
+                <div class="viz-col-list" id="vizCols"><div class="ph">请先选择数据表</div></div>
+              </div>
+            </div>
+            <button type="button" class="viz-src-unfold" id="vizSrcUnfold" title="展开数据源">▸</button>
+          </aside>
+
+          <!-- ═══ 中栏：图表配置（选图 + 槽位 + 底部示例） ═══ -->
+          <div class="viz3-cfg">
+            <div class="card viz-card">
+              <div class="card-head bar-title">
+                <span class="rt">图表配置<span class="mut sm" id="vizTypeMeta"></span></span>
+              </div>
+              <div class="viz-cfg-body">
+                <!-- IT-364：中栏两块手风琴 ——「▦ 图表」与「⚙ 标记与筛选」一次只展开一块（点块头切换），省空间看得更多 -->
+                <div class="viz-blk" id="vizBlkChart">
+                <button type="button" class="viz-blk-h" data-vblk="chart" title="选图表类型 + 配 X / 分组 / 数值 槽位">▦ 图表<span class="chev">▾</span></button>
+                <div class="viz-blk-b">
+                <!-- IT-365 D1：31 种类型不再常驻占位（实测占 560px = 中栏 71%），改「一行紧凑条 + 点开弹层」；
+                     弹层里仍是完整网格（4 组 + 可搜索），智能推荐高亮 / 置灰逻辑一行未删 -->
+                <button type="button" class="viz-type-bar" id="vizTypeBar" title="点开选择图表类型（推荐的高亮、不适合当前字段的置灰）">
+                  <span class="vtb-ic" id="vizTypeBarIc">▐▋</span>
+                  <span class="vtb-nm" id="vizTypeBarNm">柱状图</span>
+                  <span class="vtb-meta" id="vizTypeBarMeta"></span>
+                  <span class="vtb-chev">▾</span>
+                </button>
+                <div class="viz-type-pop hide" id="vizTypePop">
+                  <div class="vtp-h">
+                    <input type="text" id="vizTypeSearch" placeholder="⌕ 搜图表类型（如：饼图、趋势、地图）" spellcheck="false" autocomplete="off">
+                    <button type="button" class="btn ghost xs" id="vizTypePopClose" title="关闭">✕</button>
+                  </div>
+                  <div class="viz-types" id="vizTypes"></div>
+                  <div class="vtp-empty hide" id="vizTypeEmpty">没有匹配的类型 —— 换个词试试</div>
+                </div>
+                <div class="viz-slot-row">
+                  <span class="viz-slot-tag t-x" title="维度（X 轴 / 饼图扇区）">X 轴 / 维度</span>
+                  <div class="viz-slot" id="vizSlotX" data-role="x"><select id="vizSelX" class="wb-minp"></select><button class="viz-clr" data-role="x" title="清除">✕</button></div>
+                </div>
+                <div class="viz-slot-row">
+                  <span class="viz-slot-tag t-g" title="可选：第二个维度，作分组 / 系列 / 热力图 Y">分组 / 系列</span>
+                  <div class="viz-slot" id="vizSlotG" data-role="group"><select id="vizSelG" class="wb-minp"></select><button class="viz-clr" data-role="group" title="清除">✕</button></div>
+                </div>
+                <div class="viz-slot-row viz-slot-y-row">
+                  <span class="viz-slot-tag t-y" title="数值列，可加多个（散点图取前两个作 X/Y）">数值</span>
+                  <div class="viz-slot viz-slot-y" id="vizSlotY">
+                    <div class="viz-y-list" id="vizYList"></div>
+                    <button type="button" class="btn ghost xs" id="vizYAdd">＋ 加一个数值列</button>
+                  </div>
+                </div>
+                </div>
+                </div>
+                <div class="viz-blk" id="vizBlkMisc">
+                <button type="button" class="viz-blk-h" data-vblk="misc" title="标记位（颜色 / 大小 / 形状 / 标签 / 详细信息 / 工具提示）与筛选">⚙ 标记与筛选<span class="chev">▾</span></button>
+                <div class="viz-blk-b">
+                <!-- IT-251：标记卡（Tableau 式）——拖左侧字段到 5 个编码位，丰富图表显示 -->
+                <div class="viz-marks" id="vizMarks">
+                  <div class="viz-marks-h">
+                    <span class="vk-rt">标记</span>
+                    <span class="mut sm">拖动左侧字段到这里</span>
+                    <span class="spacer"></span>
+                    <button type="button" class="viz-marks-clr" id="vizMarkClear" title="清空所有标记位">清空</button>
+                  </div>
+                  <div class="viz-marks-grid">
+                    <div class="viz-mark" data-mark="color" title="按该字段给图元着色：聚合图按维度拆系列，散点/气泡类逐点着色">
+                      <span class="mk-ic">◕</span><span class="mk-l">颜色</span><span class="mk-v">拖入字段</span>
+                    </div>
+                    <div class="viz-mark" data-mark="size" title="按该数值字段定图元大小 —— 柱/条图＝柱子变粗变细，折线/面积/阶梯＝点变大变小，散点/气泡/四象限＝圆圈变大变小。不适用的图型会置灰并说明原因">
+                      <span class="mk-ic">◍</span><span class="mk-l">大小</span><span class="mk-v">拖入字段</span>
+                    </div>
+                    <div class="viz-mark" data-mark="shape" title="按该字段给每个类别不同图标（散点 / 气泡 / 四象限类，顶部自动出形状图例）">
+                      <span class="mk-ic">◈</span><span class="mk-l">形状</span><span class="mk-v">拖入字段</span>
+                    </div>
+                    <div class="viz-mark" data-mark="label" title="标签＝把该字段的值标在图元上（可以是分类，也可以是数值，可拖多个）。和工具条「数值标签」的关系：数值标签＝一键把数值标上去，这里＝指定到底标哪个字段；标签落在哪由工具条「位置」控制（外侧/内侧/居中）">
+                      <span class="mk-ic">T</span><span class="mk-l">标签</span><span class="mk-v">拖入字段</span>
+                    </div>
+                    <div class="viz-mark" data-mark="detail" title="详细信息＝增加粒度（等价 Tableau 的「详细信息」），不是标签：拖进来会按该字段把数据再细分，图元上不会多出文字，也不改颜色、不出图例。若「颜色」或「分组」已占用第二维度，细分值改为显示在悬浮提示与数据表里。要显示文字请用左边「标签」位">
+                      <span class="mk-ic">⌗</span><span class="mk-l">详细信息</span><span class="mk-v">拖入字段</span>
+                    </div>
+                    <div class="viz-mark viz-mark-multi" data-mark="tooltip" title="悬浮提示框里额外显示这些字段（可多个）">
+                      <span class="mk-ic">▤</span><span class="mk-l">工具提示</span><span class="mk-v">拖入字段</span>
+                    </div>
+                  </div>
+                  <!-- IT-260：图元形状——只对明细类（散点 / 气泡 / 四象限）生效，放在标记卡内（散点图的工具条整体禁用，放工具条会被一起禁掉） -->
+                  <div class="viz-sym-row" id="vizSymRow">
+                    <span class="vk-rt2">图元形状</span>
+                    <select id="vizSym" class="wb-minp" title="图元形状（圆形/方块/三角/菱形/图标等）——只对 散点 / 气泡 / 四象限 生效">
+                      <option value="circle">圆形 ●</option>
+                      <option value="rect">方块 ■</option>
+                      <option value="roundRect">圆角方 ▢</option>
+                      <option value="triangle">三角 ▲</option>
+                      <option value="diamond">菱形 ◆</option>
+                      <option value="pin">图钉 ▼</option>
+                      <option value="arrow">箭头 ➤</option>
+                      <option value="droplet">水滴 ●</option>
+                    </select>
+                    <span class="mut sm" id="vizSymHint">仅 散点 / 气泡 / 四象限</span>
+                  </div>
+                </div>
+                <!-- IT-252：筛选位——拖字段进来自动生成合适控件（数值/日期→区间、文本→包含） -->
+                <div class="viz-fslot" id="vizFSlot">
+                  <div class="viz-fslot-h">
+                    <span class="vk-rt">筛选</span>
+                    <span class="mut sm" id="vizFSlotHint">把字段拖到这里（数值/日期→区间，文本→包含）</span>
+                    <span class="spacer"></span>
+                    <button type="button" class="viz-link-btn" id="vizFSlotMore" title="打开完整筛选面板（可在这里改运算符与取值）">筛选面板 ▾</button>
+                  </div>
+                  <div class="viz-fslot-drop" id="vizFSlotDrop">
+                    <span class="fs-ic">⛃</span><span class="fs-v">把字段拖到这里</span>
+                  </div>
+                  <!-- IT-406：已建筛选的条目卡片（拖完一眼可见，点开可改、可直接删） -->
+                  <div class="viz-fchips" id="vizFSlotChips"></div>
+                </div>
+                </div>
+                </div>
+              </div>
+              <!-- IT-278：聚合 + 生成图表 移出滚动区、固定在卡底——原来用 sticky 吸底，滚动中途会盖住「数值」槽位（用户截图反馈）；
+                   移出来后永远可见、永不遮挡。 -->
+              <div class="viz-cfg-foot">
+                <label class="viz-agg" title="对数值列做聚合；散点图自动切为「明细」">聚合
+                  <select id="vizAgg" class="wb-minp">
+                    <option value="sum">求和</option><option value="mean">平均</option>
+                    <option value="count">计数</option><option value="nunique">去重数</option>
+                    <option value="min">最小</option><option value="max">最大</option>
+                    <option value="median">中位数</option><option value="first">首值</option>
+                    <option value="none">明细（不聚合）</option>
+                  </select>
+                </label>
+                <button type="button" class="btn primary" id="vizGo"><span class="blabel">⚡ 生成图表</span></button>
+              </div>
+              <div class="viz-ex-foot" id="vizExample"></div>
+            </div>
+          </div>
+
+          <!-- ═══ 右栏：图表预览（尽量大）+ 可折叠数据表 ═══ -->
+          <div class="viz3-prev">
+            <div class="card viz-card">
+              <div class="card-head bar-title">
+                <span class="rt">图表预览<span class="mut sm" id="vizMeta"></span></span>
+                <span class="spacer"></span>
+                <button type="button" class="btn ghost xs" id="vizCopyChart" title="把图表复制为 PNG 图片到剪贴板（尺寸按下方工具条的「出图」设置）">⧉ 复制图表</button>
+                <button type="button" class="btn ghost xs" id="vizDlPng" title="把图表导出为 PNG 图片（尺寸按下方工具条的「出图」设置）">⭳ 导出图片</button>
+              </div>
+              <div class="viz-tb" id="vizTb">
+                <!-- IT-275 / IT-277：工具条分两层。常驻只留高频（排序 / 前N / 数值标签 / 位置 / 筛选 / 交换 / 重置），
+                     图例·出图尺寸·双图对比·平滑·Y轴从0·堆叠·标签角度·调色板·参考线 收进「⚙ 更多设置」按需展开。
+                     原来 15 个控件挤成 3 行（小窗口实测 112px、图表区被压到 405px）→ 现在常驻一行。 -->
+                <label class="viz-tb-lgd" title="对聚合结果排序后出图">排序
+                  <select id="vizSort" class="wb-minp viz-tb-sel">
+                    <option value="">原始顺序</option>
+                    <option value="value_desc">数值 ↓</option>
+                    <option value="value_asc">数值 ↑</option>
+                    <option value="name_asc">名称 A→Z</option>
+                    <option value="name_desc">名称 Z→A</option>
+                  </select></label>
+                <label class="viz-tb-n" title="只显示前 N 个分类（0 = 全部）">前 N <input id="vizTopN" type="number" min="0" value="0"></label>
+                <span class="viz-tb-sep"></span>
+                <label class="viz-tb-sw" title="把数值标在图元上（等价「把数值拖进标记→标签」）。只对能承载数值的图生效：柱/条/折线/面积/百分比堆叠/阶梯/饼/漏斗"><input type="checkbox" id="vizLbl"><span>数值标签</span></label>
+                <label class="viz-tb-lgd" title="标签落在图元的哪个位置。柱/条/折线/散点：外侧=顶端、内侧=图元内、居中=正中；饼图：外侧=引出线、内侧=扇区内、居中=圆心">位置
+                  <select id="vizLblPos" class="wb-minp viz-tb-sel">
+                    <option value="auto">自动</option>
+                    <option value="out">外侧</option>
+                    <option value="in">内侧</option>
+                    <option value="ctr">居中</option>
+                  </select></label>
+                <span class="viz-tb-sep"></span>
+                <button type="button" class="viz-tb-btn" id="vizFilterToggle" title="设置筛选条件并应用于图表">⛃ 筛选</button>
+                <button type="button" class="viz-tb-btn" id="vizSwap" title="交换 X 轴与分组维度（类似 Tableau 的「交换行列」）">⇄ 交换</button>
+                <button type="button" class="viz-tb-btn" id="vizReset" title="把工具条设置恢复为默认（含「更多设置」里的项）">↺ 重置</button>
+                <span class="viz-tb-sep"></span>
+                <button type="button" class="viz-tb-btn viz-tb-morebtn" id="vizTbMoreBtn" title="展开/收起更多图表设置（图例 / 出图尺寸 / 双图对比 / 平滑 / 堆叠 / 角度 / 配色 / 参考线）">⚙ 更多设置<i class="viz-tb-more-dot hide" id="vizTbMoreDot"></i></button>
+                <!-- 更多设置：按需展开（收起时不占高度） -->
+                <div class="viz-tb-more hide" id="vizTbMore">
+                  <label class="viz-tb-lgd" title="图例显示位置（只有一个系列时无需图例）">图例
+                    <select id="vizLgd" class="wb-minp viz-tb-sel">
+                      <option value="auto">自动</option>
+                      <option value="top">顶部</option>
+                      <option value="right">右侧</option>
+                      <option value="none">隐藏</option>
+                    </select></label>
+                  <label class="viz-tb-lgd" title="复制/导出图片的尺寸：与窗口大小无关，保证贴进 PPT/报告的图清晰、比例稳定">出图
+                    <select id="vizExpSize" class="wb-minp viz-tb-sel viz-tb-sel-exp">
+                      <option value="hd">1600×900 · 16:9</option>
+                      <option value="doc">1200×900 · 4:3</option>
+                      <option value="wide">1920×1080 · 宽屏</option>
+                      <option value="cur">跟随窗口</option>
+                    </select></label>
+                  <span class="wb-dwrap">
+                    <button type="button" class="viz-tb-btn" id="vizCompareBtn" title="双图对比：双轴叠加（Tableau 双轴）或双图并排">⇔ 双图对比 <b class="wb-dcaret">▾</b></button>
+                    <div class="wb-dmenu hide" id="vizCompareMenu">
+                      <button type="button" class="wb-ditem" data-cmp="">关闭对比</button>
+                      <button type="button" class="wb-ditem" data-cmp="dual">双轴叠加（共享 X 轴）</button>
+                      <button type="button" class="wb-ditem" data-cmp="side">双图并排</button>
+                    </div>
+                  </span>
+                  <label class="viz-tb-sw" title="折线 / 面积平滑"><input type="checkbox" id="vizSmth" checked><span>平滑</span></label>
+                  <label class="viz-tb-sw" title="数值轴是否从 0 开始（柱状图对比更直观）"><input type="checkbox" id="vizZero"><span>Y轴从0</span></label>
+                  <label class="viz-tb-lgd" title="同 Tableau「分析 → 堆叠标记」：把维度拖到标记卡「颜色」上时，柱/条/面积自动堆叠成一整根">
+                    堆叠
+                    <select id="vizStack" class="wb-minp viz-tb-sel">
+                      <option value="auto">自动</option>
+                      <option value="on">堆叠</option>
+                      <option value="off">不堆叠</option>
+                    </select></label>
+                  <label class="viz-tb-lgd" title="X 轴分类标签文字角度">标签角度
+                    <select id="vizRot" class="wb-minp viz-tb-sel">
+                      <option value="auto">自动</option>
+                      <option value="0">水平 0°</option>
+                      <option value="45">斜 45°</option>
+                      <option value="90">垂直 90°</option>
+                    </select></label>
+                  <label class="viz-tb-lgd" title="图表配色方案">调色板
+                    <select id="vizPal" class="wb-minp viz-tb-sel viz-tb-sel-pal">
+                      <option value="blue">靛蓝</option>
+                      <option value="emerald">翡翠绿</option>
+                      <option value="sunset">暖橙</option>
+                      <option value="violet">紫罗兰</option>
+                      <option value="mono">极简灰</option>
+                      <option value="cmcc">移动蓝（汇报）</option>
+                    </select></label>
+                  <label class="viz-tb-lgd" title="在柱 / 线 / 面积图上叠加一条参考线（达标线常用）">参考线
+                    <select id="vizRef" class="wb-minp viz-tb-sel">
+                      <option value="">无</option>
+                      <option value="avg">平均线</option>
+                      <option value="median">中位线</option>
+                      <option value="custom">目标值</option>
+                    </select></label>
+                  <input id="vizRefVal" class="wb-minp viz-tb-refval" type="number" placeholder="目标值" style="display:none">
+                </div>
+              </div>
+              <div class="viz-filter-bar hide" id="vizFilterBar"></div>
+              <div class="viz-ec-wrap" id="vizEcWrap">
+                <div class="viz-ec" id="vizEc"><div class="ph">选择表与字段后点「⚡ 生成图表」，这里显示 ECharts 图形</div></div>
+                <div class="viz-ec viz-ec2 hide" id="vizEc2"></div>
+                <!-- IT-417：赛马动图的播放条（只在「赛马动图」时出现，浮在图表区底部） -->
+                <div class="viz-race hide" id="vizRaceBar">
+                  <button type="button" class="viz-race-btn" id="vizRacePlay" title="播放">▶</button>
+                  <input type="range" class="viz-race-rng" id="vizRaceRange" min="0" max="0" value="0" step="1" title="拖动可跳到某一时刻">
+                  <span class="viz-race-cur" id="vizRaceCur"></span>
+                </div>
+              </div>
+              <div class="viz-data-h">
+                <span class="viz-data-title">数据表<span class="mut sm" id="vizDataMeta"></span></span>
+                <span class="spacer"></span>
+                <!-- IT-272：数据表的复制/下载跟着数据表走（原在图表标题行，离它操作的对象太远） -->
+                <button type="button" class="btn ghost xs" id="vizCopyData" title="复制数据表（CSV，可直接粘贴进 Excel）">⧉ 复制数据</button>
+                <span class="wb-dwrap">
+                  <button type="button" class="btn ghost xs" id="vizDlData" title="下载数据表">↓ 下载数据 <b class="wb-dcaret">▾</b></button>
+                  <div class="wb-dmenu hide" id="vizDlMenu">
+                    <button type="button" class="wb-ditem" data-fmt="csv">CSV (.csv)</button>
+                    <button type="button" class="wb-ditem" data-fmt="tsv">TSV (.tsv)</button>
+                  </div>
+                </span>
+                <button type="button" class="viz-data-toggle" id="vizDataToggle" title="收起 / 展开数据表，给图表更多空间">收起 ▴</button>
+              </div>
+              <div class="tbl-wrap viz-data" id="vizDataTbl"><div class="ph">生成图表后，这里展示图表的底层数据</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── 06 脚本（脚本库：scripts/lib/ 一个目录 —— 放进去就出现、删掉即消失） ─── -->
+      <section class="pane hide" id="pane-scripts">
+        <div class="tools-main">
+        <!-- ═══ 第7批·脚本库（人人可用）：主从布局，普通用户填参出表，高级用户编辑代码 ═══ -->
+        <div class="slib card">
+          <div class="slib-head">
+            <span class="rt"><svg class="slib-ic" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3.2h9.5a2 2 0 0 1 2 2V15a1.8 1.8 0 0 0-3.6 0V5.2"/><path d="M4 3.2A1.8 1.8 0 0 0 2.2 5v8.6h2"/><path d="M2.2 13.6a1.8 1.8 0 0 0 1.8 1.8h1.4"/></svg>脚本库 <span class="mut sm">统一收进 <code>scripts/lib/</code> · 配好参数点「运行」即出新表</span></span>
+            <span class="spacer"></span>
+            <span class="slib-token" id="slibToken"></span>
+            <!-- IT-396：工具条**只留全局入口**（与选中哪个脚本无关）。
+                 脚本级的三个（👁 查看脚本 / {} 本脚本配置 / 🖊 改名）挪进右栏脚本标题行 ——
+                 用户 2026-09-27：「本脚本设置，查看脚本，改名这都是一个层级的，改到下面吧」。 -->
+            <span class="slib-hd-g"><button type="button" class="btn ghost xs" id="slibAllBtn" onclick="window.__slibGlobalToggle && window.__slibGlobalToggle(this)" title="所有脚本归到哪个分类的一张清单，可一次改完">🗂 全局配置</button>
+            <button type="button" class="btn ghost xs" id="slibCatMgr" onclick="window.__slibCatsToggle && window.__slibCatsToggle(this)" title="管理脚本分类（改名 / 新增 / 删除）">⚙ 分类管理</button></span>
+            <span class="slib-hd-g"><button type="button" class="btn ghost xs" id="slibNew" title="新建一个自定义脚本（直接存到 scripts/lib/，选中它后下方即是代码，可直接改）">＋ 新建脚本</button>
+            <button type="button" class="btn ghost xs" id="slibRefresh" title="重新扫描脚本库目录">↻ 刷新</button></span>
+          </div>
+          <div class="slib-body">
+            <!-- IT-400：搜索框常驻**列表顶部**（用户批注：放工具条上不合理）——
+                 包一层 .slib-listwrap（flex 列）：搜索栏固定、下面才是滚动的列表 -->
+            <div class="slib-listwrap" id="slibListwrap">
+              <div class="slib-searchbar">
+                <input type="text" class="wb-minp slib-search" id="slibSearch" placeholder="搜：脚本 / 函数名 / 分类" spellcheck="false" title="过滤左栏脚本（脚本名 / 原函数名 / 分类名都认）；清空即恢复。搜索时分组临时全部展开">
+              </div>
+              <div class="slib-list" id="slibList"><div class="ph">加载中…</div></div>
+            </div>
+            <div class="slib-resizer" id="slibResizer" title="左右拖动，自由调节列表宽度"></div>
+            <div class="slib-detail" id="slibDetail"><div class="ph">← 从左侧选择一个脚本开始。</div></div>
+          </div>
+        </div>
+
+        </div><!-- /.tools-main -->
+      </section>
+
+      <!-- ─── 07 更新记录：独立页面（与 1~6 平行，全量版本历史） ─── -->
+      <section class="pane hide" id="pane-changelog">
+        <div class="card">
+          <div class="card-head bar-title">
+            <span class="rt"><svg class="chlg-ic" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16V6l5-3 5 3v10"/><path d="M4 16h12"/><path d="M2 16h16"/></svg>更新记录 <span class="mut sm">从首次开发（2026-08-21 初版）至今 · <span id="chlgSubView">按天聚合</span> · 共 <b id="chlgVers">128</b> 个版本<span id="chlgDayWrap"> / <b id="chlgDays">20</b> 天</span>（按时间倒序）</span></span>
+            <span class="spacer"></span>
+            <button type="button" class="btn ghost xs" id="chlgToggleAll">全部展开</button>
+            <span class="chlg-ver" id="chlgCurVer">—</span>
+          </div>
+          <div class="changelog-body wide" id="changelogBody"><div class="ph">加载中…</div></div>
+        </div>
+      </section>
+
+      <!-- ═══ 08 使用说明（IT-362 / V7 · IT-413 定型）═════════════════════════════════
+           内容由《生成使用说明.py》产出，**全系统只有这一份说明**：
+             1~7 各模块图文详解 + 94 个方法逐条一节 + 可视化速查 + 附录
+             + 四份文档的独有内容已并进对应章节（IT-413）：
+                 📘《使用说明书》的三分钟上手 / 界面结构 / 18 个任务场景 → 先看这里
+                 🧭《口径手册》全文                                  → 1 数据源
+                 📐《节点续算图文手册》全文                          → 2 整合（画布）
+                 📊《可视化使用说明书》标记卡 / 图表库 / 筛选 / 看板 / 38 张实拍样例 → 4 可视化
+           演进：IT-362 起「只嵌一份」→ IT-412 顶部一排 5 个标签（反馈「标签多、切换乱」）撤标签栏、
+             改挂左侧目录「配套文档」分组 + 正文内嵌 iframe → IT-413 连 iframe 也不要了，
+             四份文档的独有内容**直接并进章节**（内容源与取舍清单见 生成使用说明.py 的 MERGE）。
+           改完代码重跑生成脚本即同步；图全是内联 SVG 或同源路由，不会失联/错位。 -->
+      <section class="pane hide" id="pane-docs">
+        <iframe id="docsFrame" class="docs-frame" src="/docs" title="使用说明" loading="lazy"></iframe>
+      </section>
+    </main>
+
+    <!-- ═══ 数据浏览弹层（搜索/隐藏列/排序/分页） ═══ -->
+    <div class="mask hide" id="brMask"></div>
+    <div class="modal browse-modal hide" id="browseModal" role="dialog" aria-modal="true">
+      <div class="modal-head br-head">
+        <h3 id="brTitle">数据浏览</h3>
+        <span class="br-badge" id="brMeta"></span>
+        <span class="spacer"></span>
+        <label class="br-sel"><span>表</span><select id="brTable"></select></label>
+        <button class="x" id="brClose">✕</button>
+      </div>
+      <div class="br-toolbar">
+        <div class="br-search">
+          <svg class="br-search-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="brSearch" placeholder="搜索当前表（跨文本列）…" spellcheck="false">
+        </div>
+        <button type="button" class="btn ghost sm br-act" id="brColsToggle">列显示<span class="cols-state" id="brColsState"></span><span class="car">▾</span></button>
+        <button type="button" class="btn ghost sm br-act" id="brAddSort">⇅ 排序</button>
+        <button type="button" class="btn ghost sm br-act" id="brAddFilter">⛃ 筛选</button>
+        <span class="spacer"></span>
+        <span class="mut sm br-hint">点列标题可排序</span>
+      </div>
+      <div class="br-panel hide" id="brPanel">
+        <div class="br-sec" id="brSortSec">
+          <span class="br-sec-lb">排序</span>
+          <div class="sort-list" id="brSorts"></div>
+          <button type="button" class="btn ghost xs" id="brAddSortRow">＋ 加一列排序</button>
+        </div>
+        <div class="br-sec" id="brFilterSec">
+          <span class="br-sec-lb">筛选</span>
+          <div class="bf-list" id="brFilters"></div>
+          <button type="button" class="btn ghost xs" id="brAddFilterRow">＋ 加条件</button>
+        </div>
+      </div>
+      <div class="browse-cols hide" id="brColsPanel">
+        <div class="cols-body" id="brColsBody"></div>
+      </div>
+      <div class="tbl-scroll"><table class="dt browse-tbl"><thead id="brHead"></thead><tbody id="brRows"></tbody></table></div>
+      <div class="browse-foot">
+        <span class="mut sm">点击列标题排序 · 勾选列名仅显示选中列</span>
+        <div class="pager">
+          <button class="btn ghost sm" id="brPrev">‹ 上一页</button>
+          <span id="brPageInfo" class="mono"></span>
+          <button class="btn ghost sm" id="brNext">下一页 ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 中间变量·阶段预览弹层 ═══ -->
+    <div class="mask hide" id="wbStageMask"></div>
+    <div class="modal wb-stage-pop hide" id="wbStagePop" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="wbStageTitle">阶段结果</h3>
+        <span class="mut sm" id="wbStageMeta"></span>
+        <button class="x" id="wbStageClose">✕</button>
+      </div>
+      <div class="wb-prev" id="wbStageBody"><div class="ph">加载中…</div></div>
+      <div class="wb-stage-pop-acts">
+        <button class="btn primary sm" id="wbStageCopy">⧉ 复制完整结果</button>
+        <span class="wb-dwrap">
+          <button class="btn ghost sm" id="wbStageDl">↓ 下载 <b>▾</b></button>
+          <div class="wb-dmenu hide" id="wbStageDlMenu">
+            <button type="button" class="wb-ditem" data-fmt="xlsx">下载 Excel (.xlsx)</button>
+            <button type="button" class="wb-ditem" data-fmt="csvbom">下载 CSV (.csv)</button>
+          </div>
+        </span>
+        <span class="mut sm">复制会用 pandas 导出整表 TSV，可直接粘贴进 Excel</span>
+      </div>
+    </div>
+
+    <!-- ═══ 页内命名弹层（替代原生 prompt） ═══ -->
+    <div class="mask hide" id="wbNameMask"></div>
+    <div class="modal wb-name-pop hide" id="wbNamePop" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="wbNameTitle">命名</h3>
+        <button class="x" id="wbNameClose">✕</button>
+      </div>
+      <div class="wb-name-field"><input class="wb-minp" id="wbNameIn" placeholder="输入名称" autocomplete="off"></div>
+      <div class="wb-stage-pop-acts" style="justify-content:flex-end">
+        <button class="btn ghost sm" id="wbNameCancel">取消</button>
+        <button class="btn primary sm" id="wbNameOk">确定</button>
+      </div>
+    </div>
+
+    <!-- ═══ 常用配置回收站 ═══ -->
+    <div class="mask hide" id="wbTrashMask"></div>
+    <div class="modal wb-trash-pop hide" id="wbTrashPop" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>🗑 回收站 · 常用配置</h3>
+        <button class="x" id="wbTrashClose">✕</button>
+      </div>
+      <div class="wb-trash-count mut sm" id="wbTrashCount">共 0 项，删除后可在恢复，长期不用的可彻底删除</div>
+      <div class="wb-trash-body" id="wbTrashBody"><div class="mut sm wb-sec-empty">回收站是空的</div></div>
+      <div class="wb-stage-pop-acts" style="justify-content:space-between">
+        <button class="btn ghost sm danger" id="wbTrashEmpty">清空回收站</button>
+        <span></span>
+        <button class="btn ghost sm" id="wbTrashClose2">关 闭</button>
+      </div>
+    </div>
+
+    <!-- ═══ 拼接步骤详情 ═══ -->
+    <div class="mask hide" id="wbRoMask"></div>
+    <div class="modal wb-ro-pop hide" id="wbRoPop" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>拼接步骤详情</h3>
+        <button class="x" id="wbRoClose">✕</button>
+      </div>
+      <div class="wb-ro-pop-body" id="wbRoBody"></div>
+    </div>
+
+    <!-- IT-338/IT-340：配置中心抽屉已撤；原先并入的「🧮 口径与显示」页签也在 IT-340 撤掉，
+         内容全部并入「1 数据源 → 全局设置 / 口径与显示」（含拜访类脚本的默认输入 VISIT_CONFIG）／
+         「表概况」页（各表真实列名）。此处不再有抽屉，也不再有口径页签。
+         ⚠ v749：原「工具 · 拜访处理」页已随三个内置专用工具整条清掉，别再把配置往那里指。 -->
+
+    <!-- ═══ 通用确认 / 输入弹窗 ═══ -->
+    <div class="mask hide" id="cfmMask"></div>
+    <div class="modal cfm-pop hide" id="cfmPop" role="dialog" aria-modal="true">
+      <div class="modal-head"><h3 id="cfmTitle">请确认</h3><button class="x" id="cfmClose">✕</button></div>
+      <div class="cfm-body" id="cfmBody"></div>
+      <div class="wb-stage-pop-acts" style="justify-content:flex-end;padding:14px 22px 20px">
+        <button class="btn ghost sm" id="cfmCancel">取消</button>
+        <button class="btn primary sm" id="cfmOk">确定</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- ═══ IT-348：运行日志面板（把"控制台"搬到页面上）═══
+         用户 2026-09-22：「控制台的显示信息，我怎么能优化显示在这个前台的页面上，如果有报错的话，
+         我只能从控制台看，但在页面上，我想也能看到这个报错提示，以便进行修改。」
+         右下角一颗常驻小胶囊：平时安静；出错了变红 + 计数。点开是完整日志
+         （读表 / 保存 / 加载 / 接口失败 / 页面脚本异常都记：时间 + 名称 + 用时 + 原因），
+         可「只看错误」「复制」「清空」。位置固定在右下，跟 toast 一路。 -->
+    <button type="button" class="log-pill" id="logPill" title="运行日志：读表 / 保存 / 运行的每一步和报错原因都记在这里">
+      <span class="ic">📋</span><span class="tx">日志</span>
+      <em class="badge hide" id="logBadge">0</em>
+    </button>
+    <div class="log-panel hide" id="logPanel" role="dialog" aria-label="运行日志">
+      <div class="log-hd">
+        <b>运行日志</b><span class="mut sm" id="logStat">—</span>
+        <span class="spacer"></span>
+        <label class="log-chk" title="只显示失败/报错的行"><input type="checkbox" id="logOnlyErr"><span>只看错误</span></label>
+        <button type="button" class="btn ghost xs" id="logCopy" title="把当前日志全文复制到剪贴板">复制</button>
+        <button type="button" class="btn ghost xs" id="logClear" title="清空日志（不影响数据）">清空</button>
+        <button type="button" class="btn ghost xs" id="logClose" title="收起">✕</button>
+      </div>
+      <div class="log-body" id="logBody"></div>
+    </div>
+  </div>
+  <!-- IT-254：看板拼装（覆盖层，从图表库挑几张拼成一屏并导出 PNG） -->
+  <div class="db-overlay hide" id="dbOverlay">
+    <div class="db-panel">
+      <div class="db-head">
+        <span class="db-title">看板拼装</span>
+        <input type="text" id="dbTitle" class="wb-minp" placeholder="看板标题（如 9月经营分析）" spellcheck="false" autocomplete="off">
+        <select id="dbLayout" class="wb-minp" title="看板版式">
+          <option value="2x2">四宫格 2×2</option>
+          <option value="2x3">六宫格 2×3</option>
+          <option value="1x2">两联 1×2</option>
+          <option value="1x3">三联 1×3</option>
+        </select>
+        <button type="button" class="btn ghost xs" id="dbCopy" title="把看板复制为 PNG 图片到剪贴板">⧉ 复制看板</button>
+        <button type="button" class="btn primary xs" id="dbExportPng" title="导出整屏 PNG，可直接贴进汇报">⭳ 导出 PNG</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost xs" id="dbClose">✕ 关闭</button>
+      </div>
+      <div class="db-body">
+        <aside class="db-pick">
+          <div class="db-pick-h" id="dbPickHint">从图表库勾选</div>
+          <div class="db-pick-list" id="dbPickList"></div>
+        </aside>
+        <div class="db-canvas" id="dbCanvas"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ IT-310：数据源工作台（全屏）—— 配置中心 ① 的完全体 ═══
+       布局按用户 2026-09-18 定稿：**不设独立顶栏**，「＋新增表/↻」在左栏清单头部，
+       「导入/导出」缩成页签行右侧的小按钮（它们本来就是「编辑配置」动作的一部分）。 -->
+  <!-- ═══ IT-306：目录选择器 —— 让用户点选文件夹，不必手打长路径 ═══
+       只列子目录与表格文件（不显示文件内容），选完把路径回填给调用方。 -->
+  <div class="dp-mask hide" id="dpMask">
+    <div class="dp-dlg" role="dialog" aria-modal="true" aria-label="选择文件夹">
+      <div class="dp-hd">
+        <span class="dp-ic">📂</span>
+        <b>选文件夹</b>
+        <span class="mut sm">只显示 Excel / CSV 与子文件夹</span>
+        <span class="spacer"></span>
+        <button type="button" class="wz-x" id="dpClose" title="关闭">✕</button>
+      </div>
+      <div class="dp-path">
+        <button type="button" class="btn ghost xs" id="dpUp" title="上一层">↑ 上一层</button>
+        <button type="button" class="btn ghost xs" id="dpHome" title="回到用户主目录">🏠 主目录</button>
+        <input type="text" id="dpPathInp" class="dp-inp" spellcheck="false" placeholder="也可以直接粘一个路径">
+        <button type="button" class="btn ghost xs" id="dpGo">前往</button>
+      </div>
+      <div class="dp-crumb" id="dpCrumb"></div>
+      <div class="dp-body" id="dpBody"></div>
+      <div class="dp-ft">
+        <span class="mut sm" id="dpHint">当前：—</span>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost sm" id="dpCancel">取消</button>
+        <button type="button" class="btn primary sm" id="dpPick">用这个文件夹</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ IT-269：数据源向导（新用户开箱即用） ═══ -->
+  <div class="wz-mask hide" id="wzMask">
+    <div class="wz-dlg" role="dialog" aria-modal="true" aria-label="数据源向导">
+      <div class="wz-hd">
+        <div class="wz-hd-l">
+          <span class="wz-ic">🧭</span>
+          <div>
+            <div class="wz-t">数据源向导</div>
+            <div class="wz-sub" id="wzSub">第一次使用？两步就能开始</div>
+          </div>
+        </div>
+        <div class="wz-steps" id="wzSteps"></div>
+        <button type="button" class="wz-x" id="wzClose" title="关闭">✕</button>
+      </div>
+      <div class="wz-bd" id="wzBody"></div>
+      <div class="wz-ft">
+        <button type="button" class="btn ghost sm" id="wzBack">上一步</button>
+        <span class="spacer"></span>
+        <span class="wz-hint mut sm" id="wzHint"></span>
+        <button type="button" class="btn primary sm" id="wzNext">下一步</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/vendor/echarts.min.js"></script>
+  <script src="/static/vendor/echarts-wordcloud.min.js"></script>
+  <script src="/static/vendor/marked.min.js"></script>
+  <script src="/static/vendor/codemirror.js"></script>
+  <script src="/static/vendor/json.js"></script>
+  <script src="/static/vendor/foldcode.js"></script>
+  <script src="/static/vendor/foldgutter.js"></script>
+  <script src="/static/vendor/brace-fold.js"></script>
+  <script src="/static/vendor/active-line.js"></script>
+  <script src="/static/app.js?v=765"></script>
+
+</body>
+</html>

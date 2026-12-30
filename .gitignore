@@ -1,0 +1,59 @@
+# ============ Python ============
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+*.egg-info/
+
+# ============ 编辑器 / 操作系统 ============
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# ============ 运行时产物 ============
+*.log
+output/
+outputs/
+exports/
+拆分输出/
+临时/
+backup/
+cache/
+uploads/
+logs/
+user_scripts/logs/
+
+# ============ 内置 Excel 批量工具的运行时目录 ============
+xls_tool/uploads/*
+!xls_tool/uploads/.gitkeep
+xls_tool/output/
+xls_tool/logs/
+xls_tool/configs/split/
+
+# ============ 本机私有配置（不随仓库）============
+# 这些 json 是本机运行期配置，含本机路径 / 数据源登记 / AI 密钥 / 模板，
+# 由程序首次启动时自动创建。
+configs/config.json
+configs/datasource.json
+configs/datasource.meta.json
+configs/ai/ai_config.json
+configs/canvas/cv_templates.json
+configs/canvas/wb_templates.json
+configs/canvas/wb_trash.json
+configs/scripts.json
+configs/load_profiles/
+configs/profiles/
+xls_tool/license/usage_state.json
+
+# ============ 敏感凭据（绝不入库）============
+user_scripts/cookies.json
+
+# ============ 调试 / 截图 ============
+_debug/
+*.bak
