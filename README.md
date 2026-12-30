@@ -45,6 +45,8 @@
 
 ## 快速开始
 
+> **不想折腾环境？** 直接下载 [Release 里的可运行包](https://github.com/TechEden/DataStudio/releases/tag/v765)（`DataStudio-v765.zip`，约 5 MB，解压后双击启动脚本即可）。
+
 ### 方式一：双击启动（推荐）
 
 - **macOS**：双击 `启动.command`（首次若提示没有执行权限，先在终端执行一次 `chmod +x 启动.command`）
