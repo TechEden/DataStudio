@@ -5,7 +5,7 @@
 它替用户挡掉四件最容易「第一次就失败」的事：
 
   ① Python 版本不够（< 3.9）→ 明确告知要装哪个版本，而不是抛一堆 Traceback
-  ② 依赖没装（flask / pandas / numpy / openpyxl）→ 自动 pip install，失败给人话指引（含内网镜像写法）
+  ② 依赖没装（flask / pandas / numpy / openpyxl / python-calamine）→ 自动 pip install，失败给人话指引（含内网镜像写法）
   ③ 端口被占 → 若占用的就是本系统（已在运行）就直接打开浏览器；否则**自动换端口**，不让用户看到「Address already in use」
   ④ 数据目录不存在 → 提前提示「还没配数据源，可先用示例数据」，而不是等加载时一堆报错
 
@@ -41,9 +41,9 @@ REQ = os.path.join(ROOT, "requirements.txt")
 APP = os.path.join(ROOT, "app.py")
 TITLE_MARK = "数据整合分析系统"      # 用来判断「占着端口的到底是不是本系统」
 
-NEED = [("flask", "flask"), ("pandas", "pandas"), ("numpy", "numpy"), ("openpyxl", "openpyxl")]
-OPTIONAL = [("python_calamine", "python-calamine", "读 Excel 的加速引擎（不装也能用，只是读大表慢）"),
-            ("psutil", "psutil", "内存显示与脚本沙箱限制（不装只少这两项功能）")]
+NEED = [("flask", "flask"), ("pandas", "pandas"), ("numpy", "numpy"),
+        ("openpyxl", "openpyxl"), ("python_calamine", "python-calamine")]
+OPTIONAL = [("psutil", "psutil", "内存显示与脚本沙箱限制（不装只少这两项功能）")]
 
 C_OK, C_WARN, C_ERR, C_DIM, C_END = "\033[32m", "\033[33m", "\033[31m", "\033[2m", "\033[0m"
 if os.name == "nt":      # Windows 老终端不支持 ANSI，直接不用颜色
@@ -95,7 +95,7 @@ def check_deps(auto_install=True):
             return False
         say("%s✓%s 依赖安装完成" % (C_OK, C_END))
     else:
-        say("%s✓%s 运行依赖齐全（flask / pandas / numpy / openpyxl）" % (C_OK, C_END))
+        say("%s✓%s 运行依赖齐全（含 Excel 加速引擎 python-calamine）" % (C_OK, C_END))
 
     import importlib.util
     lack = [txt for mod, _, txt in OPTIONAL if importlib.util.find_spec(mod) is None]

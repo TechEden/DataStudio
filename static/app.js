@@ -73,7 +73,7 @@
   const S = { cfg: null, frames: [], hasData: false, hasWide: false, hasAnalyzed: false };
   const cn = (m, k) => (S.cfg && S.cfg.names && S.cfg.names[m] && S.cfg.names[m][k]) || k;
   // IT-178：应用版本（与文档 v=NNN、打包版本一致），顶栏状态胶囊展示
-  window.APP_VER = "v765";
+  window.APP_VER = "v767";
   const tblCn = k => cn("data", k);
   // 列名不再做中文映射：所有表格/下拉/方法提示统一显示源文件的原始列名，
   // 避免与用户手上原始表头「对不上」。（表名 tblCn 仍保留映射，用户仅要求列名还原）
@@ -690,7 +690,7 @@
   }
   function initTopStatus(envTxt, envOn) {
     // 注：不动 #envChip（那显示数据加载态，由 setSys 各处驱动）；只初始化右上状态胶囊
-    const ver = window.APP_VER || "v765";
+    const ver = window.APP_VER || "v767";
     const tv = $("#tpVer"), dv = $("#tsVer"); if (tv) tv.textContent = ver; if (dv) dv.textContent = ver;
   // #region 遗留 user_scripts 脚本的运行已并入脚本库左侧「遗留脚本（子进程）」分组，此处不再重复列出
   // #endregion
@@ -839,6 +839,19 @@ def run(df=None, 参数1=""):
   // tag: fix(修复)/feat(新功能)/ui(界面)/perf(性能)/data(数据)/eng(工程)
   // 完整项目史：经典时代 v0.3~v0.5（2026-08-21 首次开发）→ 画布时代 v=NNN（2026-09-06 起）
   const CHANGELOG = [
+  { date: "2027-01-02", last: "v767", n: 3, tag: "new", tagTxt: "新增", vs: [
+    { ver: "v767", tag: "new", title: "节点质检阻断 + 有限血缘（对标开源项目），并修复 Excel 子应用首页前缀", items: [
+      "【新功能】节点右键「🛡 质检规则」：支持结果非空、行数区间、相对上游行数波动、关键列空值率、唯一键不重复、数值范围 6 类断言；默认关闭，不通过即标红并阻断下游节点运行，校验与画布「▶ 运行」同源口径。",
+      "【新功能】节点右键「🔗 血缘与源行追溯」：展示上游来源链与下游影响；逐行变换凭 RowID 可定位源行与结果行对照，聚合/多表关联/自定义脚本明确标「无法逐行追溯」，不做猜测。",
+      "【修复】Excel 批量工具 /excel/ 首页 5 个链接改为 url_for 生成、注入挂载前缀，修复脱离 /excel 前缀跳 404；同步 it291 断言到现行 xlsUrl 形态（回归 12/12 通过）。运行期机器码文件加入 .gitignore。",
+    ], },
+  ], },
+  { date: "2027-01-02", last: "v766", n: 2, tag: "perf", tagTxt: "优化", vs: [
+    { ver: "v766", tag: "perf", title: "读表提速与画布链导出可复现脚本（对标开源项目）", items: [
+      "【提速】python-calamine 列为正式依赖并与 启动.py / 体检.py 口径统一：9.1MB xlsx 实测 1.93s → 0.50s，列类型与 openpyxl 零差异；不换 Polars（读 Excel 同源但存在 7/32 列 dtype 漂移与空值口径差异）。",
+      "【新功能】画布「工作流」菜单新增「导出为 .py 脚本」：读表走 datasrc.read_table、方法走 methods.apply_methods，与画布「▶ 运行」同口径；JOIN / Python / 循环节点生成明确 TODO 注释，不静默算错。",
+    ], },
+  ], },
   { date: "2026-11-18", last: "v765", n: 1, tag: "fix", tagTxt: "修复", vs: [
     { ver: "v765", tag: "fix", title: "修复拆分工具嵌入主系统后全部接口 404：授权信息卡从「读取失败」恢复显示", items: [
       "【根因】xls_tool 是独立子应用，页面里 31 处 fetch、4 处下载链接与导航全写死根路径（/license/status、/sheet_data…）；被 DispatcherMiddleware 挂到 /excel 后，这些请求打到主系统根路径全部 404，授权卡显示「读取失败」，拆分/合并功能同样不可用。",
@@ -2189,7 +2202,7 @@ def run(df=None, 参数1=""):
   function initChangelog() {
     const body = $("#changelogBody"), curVer = $("#chlgCurVer");
     if (!body) return;
-    const VER = window.APP_VER || "v765";
+    const VER = window.APP_VER || "v767";
     // IT-278：更新页视图——「按天」聚合（一天一卡，里面列出当日各版）或「按版本」一版一卡。
     //   IT-243 把渲染改成了一版一卡，用户反馈「又不是按天统计了」→ 两种都给，默认按天、记忆选择。
     let chlgView = "day";
@@ -12576,6 +12589,9 @@ const DERIVE_PRESETS = [
     } else if (n.status === "warn" && n.errMsg) {
       errBub = `<div class="cv3-stale" title="${esc(n.errMsg)}">⚠ ${esc(trun(n.errMsg, 120))}</div>`;
     }
+    // 质检通过徽标（拦截时原因已在 errBub，不重复占节点高度）
+    const qcBub = (n._qc && n._qc.passed && n._qc.checked)
+      ? `<div class="cv3-cfg-sum" title="节点质检通过 ${n._qc.checked} 条规则">🛡 质检通过 ${n._qc.checked} 条</div>` : "";
     // IT-315b：换源后缺列提示 —— 红色只代表「配置里引用的列在新表里没有」，不拦截运行
     let colWarnBub = "";
     if (n._colWarn && n._colWarn.length) {
@@ -12605,6 +12621,7 @@ const DERIVE_PRESETS = [
         ${n.type === "load" ? `<span class="cv3-srcswap" data-act="srcswap" title="${n.table ? "换源：改指向另一张表（下游连线与配置保留，缺列会标红）" : "还没选来源 —— 点这里选一张表"}">${n.table ? "⇄ 换源" : "＋ 选来源"}</span>` : ""}
       </div>
       ${errBub}
+      ${qcBub}
       ${staleBub}
       ${colWarnBub}
       ${pyBadge}
@@ -17233,6 +17250,39 @@ const DERIVE_PRESETS = [
     a.href = URL.createObjectURL(blob); a.download = "工作流_" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
     URL.revokeObjectURL(a.href);
   }
+  // v766（对标 Amphi ETL）：画布链导出为可复现 Python 脚本。
+  // ops 由 cvNodeToMethod / cvChainToMethods 现算，后端只负责拼脚本，不重复实现 94 个方法参数转换。
+  function cvExportScriptPayload() {
+    try { if (CV3.CVS && CV3.CVS[CV3.curCv]) cvSave(); } catch (_) {}
+    const nodes = (CV3.nodes || []).map(n => {
+      const own = cvNodeToMethod(n);
+      const used = (n.chains || []).filter(c => c && (n.type === "load" ? c.used : c.used !== false));
+      const ops = [].concat(own || [], cvChainToMethods(used)).filter(Boolean);
+      const complex = ["vlookup", "py_node", "loop_start", "loop_end"].indexOf(n.type) >= 0;
+      return {
+        id: n.id, type: n.type || "", title: n.title || "", table: n.table || "",
+        ops: ops,
+        note: complex ? { cfg: n.cfg || null, table: n.table || null } : null
+      };
+    });
+    const tab = (CV3.CVS && CV3.CVS[CV3.curCv]) || {};
+    return {
+      name: tab.name || "画布",
+      nodes: nodes,
+      edges: (CV3.edges || []).map(e => ({ from: e.from, to: e.to, slot: e.slot, oslot: e.oslot }))
+    };
+  }
+  async function cvExportScript() {
+    try {
+      const r = await api("/api/cv/export_script", "POST", cvExportScriptPayload());
+      const blob = new Blob([r.text], { type: "text/x-python;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = r.filename || "画布脚本.py"; a.click();
+      URL.revokeObjectURL(a.href);
+      toast(r.todo_count ? `脚本已导出（${r.node_count} 节点，${r.todo_count} 处需手工补齐）`
+                         : `脚本已导出（${r.node_count} 节点，与画布运行同口径）`);
+    } catch (e) { toast("导出脚本失败：" + (e.message || e), true); }
+  }
   function cvImportWorkflow(file) {
     const rd = new FileReader();
     rd.onload = () => { try { cvApplyWorkflow(JSON.parse(rd.result)); } catch (e) { toast("导入失败：" + e.message, true); } };
@@ -17477,6 +17527,165 @@ const DERIVE_PRESETS = [
   }
 
   // ── 运行：按拓扑顺序执行整条链路 ──
+  // ── 节点级数据测试（对标 Duckpad）：任一规则不通过 → 节点标红并阻断下游节点运行 ──
+  //   qc 默认关闭，结构存节点 n.qc = {enabled, rules:[{type, col, min, max, max_pct, max_bad}]}，
+  //   随工作流自动持久化；校验走 /api/cv/check_node，与画布「▶ 运行」同源口径。
+  const CV_QC_TYPES = [
+    ["not_empty", "结果非空"],
+    ["row_range", "行数区间"],
+    ["row_delta", "行数波动%"],
+    ["null_rate", "关键列空值率%"],
+    ["unique", "唯一键不重复"],
+    ["num_range", "数值范围"],
+  ];
+  async function cvRunQc(n, up) {
+    const qc = n && n.qc;
+    if (!qc || !qc.enabled || !(qc.rules || []).length) return;
+    const rules = qc.rules.filter(r => r && r.type);
+    if (!rules.length) return;
+    try {
+      const r = await api("/api/cv/check_node", "POST", {
+        table: n.table, methods: n._accMethods || [], rules,
+        base_rows: up && up[0] ? up[0].rows : null,
+      });
+      n._qc = r;
+      if (!r.passed) {
+        n.status = "err";
+        n.errMsg = "质检未通过：" + (r.failed || []).map(x => x.label + "（" + x.detail + "）").join("；").slice(0, 300);
+        cvLog(`质检拦截「${n.title || n.type}」：${(r.failed || []).length} 条规则未通过`, "err");
+      } else {
+        cvLog(`质检通过「${n.title || n.type}」：${r.checked} 条规则`, "ok");
+      }
+    } catch (e) {
+      n._qc = { passed: false, checked: 0, failed: [{ label: "质检调用", detail: e.message || "失败" }], results: [] };
+      n.status = "err";
+      n.errMsg = "质检校验失败：" + (e.message || "未知错误");
+    }
+  }
+  function cvQcRuleHtml(r, cols) {
+    const t = r.type || "not_empty";
+    const colOpts = ["", ...cols].map(c => `<option value="${esc(c)}"${c === (r.col || "") ? " selected" : ""}>${esc(c || "（选列）")}</option>`).join("");
+    const inp = (k, v, ph, w) => `<input type="text" data-k="${k}" value="${esc(v == null ? "" : v)}" placeholder="${esc(ph)}"${w ? ` style="width:${w}px"` : ""}>`;
+    let args = "";
+    if (t === "row_range") args = inp("min", r.min, "最小行", 72) + " ~ " + inp("max", r.max, "最大行", 72);
+    else if (t === "row_delta") args = inp("max_pct", r.max_pct, "波动上限%", 80) + `<span class="mut sm">（相对上游行数）</span>`;
+    else if (t === "null_rate") args = `<select data-k="col">${colOpts}</select>` + inp("max_pct", r.max_pct, "空值率上限%", 80);
+    else if (t === "unique") args = `<select data-k="col">${colOpts}</select>`;
+    else if (t === "num_range") args = `<select data-k="col">${colOpts}</select>` + inp("min", r.min, "最小", 64) + " ~ " + inp("max", r.max, "最大", 64) + inp("max_bad", r.max_bad, "允许越界行", 78);
+    return `<div class="cv3-cfg-r" data-ri="${r._ri}"><span class="lbl">规则 ${r._ri + 1}</span>
+      <select data-k="type">${CV_QC_TYPES.map(([v, l]) => `<option value="${v}"${v === t ? " selected" : ""}>${l}</option>`).join("")}</select>
+      ${args}<button type="button" class="qc-rm" title="删除该规则">✕</button></div>`;
+  }
+  function cvQcPanel(n) {
+    cvCloseFloats();
+    const cfg = $("#cvCfg"); if (!cfg) return;
+    cvCfgReset(cfg);
+    if (cfg.parentNode !== document.body) document.body.appendChild(cfg);
+    const qc = n.qc = n.qc || { enabled: false, rules: [] };
+    const fr = (S.frames || []).find(f => f.key === n.table);
+    const cols = (n._accCols || (fr && fr.columns) || []).filter(Boolean);
+    const rules = (qc.rules || []).map((r, i) => ({ ...r, _ri: i }));
+    const last = n._qc;
+    const lastHtml = last ? `<div class="mnote ${last.passed ? "" : "warn"}">上次质检：${last.passed ? "通过" : "未通过"}（${(last.results || []).length} 条规则）${last.failed && last.failed.length ? "<br>" + last.failed.map(x => esc(x.label + "：" + x.detail)).join("<br>") : ""}</div>` : "";
+    cfg.innerHTML = `<div class="cv3-cfg-h"><span class="cv3-cfg-ic">🛡</span><b>质检规则 · ${esc(n.title || n.type)}</b><button type="button" class="cv3-cfg-x" data-act="close" title="关闭">×</button></div>
+      <div class="cv3-cfg-r"><label class="mut sm"><input type="checkbox" class="qc-en"${qc.enabled ? " checked" : ""}> 启用质检（不通过则标红并阻断下游节点运行，默认关闭）</label></div>
+      <div class="qc-rules">${rules.map(r => cvQcRuleHtml(r, cols)).join("")}</div>
+      <div class="cv3-cfg-r"><button type="button" class="qc-add">＋ 添加规则</button><span class="spacer"></span><button type="button" class="qc-save">保存</button></div>
+      <div class="mnote">规则在「▶ 运行」时按本节点真实结果校验；结果与画布同源，不做二次估算。行级规则可与「行数波动」配合防坏行下传。</div>${lastHtml}`;
+    cfg.classList.remove("hide"); cvCfgDock(cfg);
+    const collect = () => {
+      const rows = [];
+      cfg.querySelectorAll(".qc-rules .cv3-cfg-r").forEach(el => {
+        const r = { type: el.querySelector('[data-k="type"]').value };
+        el.querySelectorAll("[data-k]").forEach(inp => {
+          if (inp.dataset.k !== "type" && inp.value !== "") r[inp.dataset.k] = inp.value;
+        });
+        rows.push(r);
+      });
+      return rows;
+    };
+    cfg.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.classList.contains("cv3-cfg-x")) { cfg.classList.add("hide"); return; }
+      if (b.classList.contains("qc-rm")) { b.closest(".cv3-cfg-r").remove(); return; }
+      if (b.classList.contains("qc-add")) {
+        const d = document.createElement("div");
+        d.innerHTML = cvQcRuleHtml({ type: "not_empty", _ri: cfg.querySelectorAll(".qc-rules .cv3-cfg-r").length }, cols);
+        cfg.querySelector(".qc-rules").appendChild(d.firstChild);
+        return;
+      }
+      if (b.classList.contains("qc-save")) {
+        n.qc = { enabled: !!cfg.querySelector(".qc-en").checked, rules: collect() };
+        cvPushHist(); cvRender(); cvAutoSave();
+        toast(n.qc.enabled ? `已保存 ${n.qc.rules.length} 条质检规则，点「▶ 运行」生效` : "已停用该节点质检");
+        cfg.classList.add("hide");
+      }
+    });
+    cfg.addEventListener("change", e => {
+      if (e.target.dataset.k === "type") {
+        const row = e.target.closest(".cv3-cfg-r");
+        const ri = +row.dataset.ri;
+        const wrap = document.createElement("div");
+        wrap.innerHTML = cvQcRuleHtml({ type: e.target.value, _ri: ri }, cols);
+        row.replaceWith(wrap.firstChild);
+      }
+    });
+  }
+  // ── 有限血缘（节点级来源链 + 凭 RowID 追溯源行；聚合/多表明确拒绝） ──
+  function cvUpstreamChain(n, seen) {
+    seen = seen || new Set();
+    if (!n || seen.has(n.id)) return [];
+    seen.add(n.id);
+    const up = CV3.edges.filter(e => e.to === n.id).map(e => CV3.nodes.find(x => x.id === e.from)).filter(Boolean);
+    return up.flatMap(u => cvUpstreamChain(u, seen).concat([u]));
+  }
+  function cvDownstreamChain(n, seen) {
+    seen = seen || new Set();
+    if (!n || seen.has(n.id)) return [];
+    seen.add(n.id);
+    const dn = CV3.edges.filter(e => e.from === n.id).map(e => CV3.nodes.find(x => x.id === e.to)).filter(Boolean);
+    return dn.flatMap(d => [d].concat(cvDownstreamChain(d, seen)));
+  }
+  function cvLineagePanel(n) {
+    cvCloseFloats();
+    const cfg = $("#cvCfg"); if (!cfg) return;
+    cvCfgReset(cfg);
+    if (cfg.parentNode !== document.body) document.body.appendChild(cfg);
+    const ups = cvUpstreamChain(n), dns = cvDownstreamChain(n);
+    const chainHtml = ups.length
+      ? ups.map(u => `<span class="cv3-pill">${esc(u.title || u.type)}</span><span class="mut sm"> → </span>`).join("") + `<span class="cv3-pill used">${esc(n.title || n.type)}</span>`
+      : `<span class="cv3-pill used">${esc(n.title || n.type)}</span>`;
+    const dnHtml = dns.length ? dns.map(d => esc(d.title || d.type)).join("、") : "无（这是终点节点）";
+    cfg.innerHTML = `<div class="cv3-cfg-h"><span class="cv3-cfg-ic">🔗</span><b>血缘与源行追溯 · ${esc(n.title || n.type)}</b><button type="button" class="cv3-cfg-x" data-act="close" title="关闭">×</button></div>
+      <div class="cv3-cfg-r"><span class="lbl">上游来源</span><div>${chainHtml}</div></div>
+      <div class="cv3-cfg-r"><span class="lbl">下游影响</span><span class="mut sm">${dnHtml}</span></div>
+      <div class="cv3-cfg-r"><span class="lbl">源行追溯</span><input type="text" class="lin-rid" value="1" style="width:90px" placeholder="源表 RowID">
+        <button type="button" class="lin-go">追溯该行</button></div>
+      <div class="lin-out"><div class="mnote">输入源表 RowID（源表带 RowID 列，可在预览里查）。仅对逐行变换（改名/筛选/去重/新增列/替换等）可追溯；聚合、多表关联与自定义脚本会明确标「无法追溯」。</div></div>`;
+    cfg.classList.remove("hide"); cvCfgDock(cfg);
+    cfg.addEventListener("click", async e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.classList.contains("cv3-cfg-x")) { cfg.classList.add("hide"); return; }
+      if (!b.classList.contains("lin-go")) return;
+      const out = cfg.querySelector(".lin-out");
+      const rid = cfg.querySelector(".lin-rid").value.trim();
+      out.innerHTML = `<div class="mnote">追溯中…</div>`;
+      try {
+        const r = await api("/api/cv/lineage", "POST", { table: n.table, methods: n._accMethods || [], row_id: rid });
+        if (!r.traceable) {
+          out.innerHTML = `<div class="mnote warn">无法逐行追溯：${esc(r.reason || "链路改变了行粒度")}</div>`;
+        } else if (!r.found) {
+          out.innerHTML = `<div class="mnote warn">${esc(r.reason || "该 RowID 在结果中不存在")}（源 ${dfmt(r.source_rows)} 行 → 结果 ${dfmt(r.result_rows)} 行）</div>`;
+        } else {
+          const kv = obj => Object.keys(obj || {}).slice(0, 24).map(k => `<div><b>${esc(k)}</b>：${esc(obj[k] == null ? "（空）" : obj[k])}</div>`).join("");
+          out.innerHTML = `<div class="mnote">源表 ${dfmt(r.source_rows)} 行 → 本节点 ${dfmt(r.result_rows)} 行；RowID ${esc(rid)} 对应源行 #${esc(r.source_index)}、结果行 #${esc(r.result_index)}，经过 ${(r.steps || []).length} 步逐行变换。</div>
+            <div class="cv3-cfg-r"><span class="lbl">源行</span><div class="mut sm">${kv(r.source_row)}</div></div>
+            <div class="cv3-cfg-r"><span class="lbl">结果行</span><div class="mut sm">${kv(r.result_row)}</div></div>`;
+        }
+      } catch (err) { out.innerHTML = `<div class="mnote warn">追溯失败：${esc(err.message || "未知错误")}</div>`; }
+    });
+  }
+
   async function cvRun(fromId) {
     if (!CV3.nodes.length) { toast("画布为空，先添加节点", true); return; }
     // 拓扑排序
@@ -17519,6 +17728,7 @@ const DERIVE_PRESETS = [
             n._accCols = rr.columns;   // IT-097：记录真实结果列，供下游节点配置下拉传播
             n._configured = true;      // IT-298
             await cvMaybeMat(n, true, n._accMethods);   // IT-108/298：显式运行 → 物化为真实表，供 JOIN 与左栏数据源引用
+            await cvRunQc(n, null);
           } catch (e) { n.status = "err"; n.errMsg = e.message || "计算失败"; }
         } else {
           // IT-P5：无内联方法时也从内存已加载表填充行数列数（运行后即显示 行×列）；表未加载则标 warn
@@ -17528,6 +17738,7 @@ const DERIVE_PRESETS = [
           if (!fr) { n.status = "warn"; n.errMsg = `表「${n.table}」未加载，请先在加载页加载数据`; continue; }
           n.rows = fr.rows; n.cols = fr.cols; n.status = "ok"; ok++;
           n._accCols = cvTableCols(n); cvMaybeMat(n);
+          await cvRunQc(n, null);
         }
         continue;
       }
@@ -17552,6 +17763,7 @@ const DERIVE_PRESETS = [
           n.join.baseName = plan.baseName;
           n.join.mainCols = r.main_cols != null ? r.main_cols : (r.cols - (r.applied || []).reduce((s, a) => s + (a.new_cols || []).length, 0));
           n.join.applied = r.applied || [];
+          await cvRunQc(n, up);
         } catch (e) {
           n.status = "err";
           n.errMsg = (e && e.code === "join_size")
@@ -17579,6 +17791,7 @@ const DERIVE_PRESETS = [
           // IT-451：跑通了 = 产物已按当前上游算好 —— 与通用方法节点分支同口径，撤掉「待重跑」提示。
           //   （cvMarkDownstreamStale 本次起也会给 Python 节点标 _stale，不清的话会一直挂着。）
           n._stale = null;
+          await cvRunQc(n, up);
         } else {
           n.status = "warn";
           n.errMsg = "还没跑出结果：点节点上的「＋ 配置脚本」，写好脚本后点「▶ 运行预览」";
@@ -17592,6 +17805,7 @@ const DERIVE_PRESETS = [
         n.rows = up[0].rows; n.cols = up[0].cols; n.status = "ok"; ok++;
         n._accMethods = up[0]._accMethods || []; n._accCols = up[0]._accCols;
         CV3._loopChain = { start: n, members: new Set(), cfg: n.cfg || {} };
+        await cvRunQc(n, up);
         continue;
       }
       if (n.type === "loop_end") {
@@ -17627,6 +17841,7 @@ const DERIVE_PRESETS = [
           n.status = "ok"; ok++; n.errMsg = ""; n.methods = [loopMethod];
           n._configured = true;      // IT-298
           n._accCols = rr.columns; await cvMaybeMat(n, true, [loopMethod]);
+          await cvRunQc(n, up);
         } catch (e) { n.status = "err"; n.errMsg = e.message || "循环计算失败"; }
         continue;
       }
@@ -17638,6 +17853,7 @@ const DERIVE_PRESETS = [
         n._own = own || (n.cfg ? { type: n.type, ...JSON.parse(JSON.stringify(n.cfg)) } : null);
         CV3._loopChain.members.add(n.id);
         n.rows = up[0].rows; n.cols = up[0].cols; n.status = "ok"; ok++;
+        await cvRunQc(n, up);
         continue;
       }
       // IT-094：方法节点真实计算——节点配置转方法参数提交后端，成功标 ok、失败标 err（不再模拟复制上游表）
@@ -17665,6 +17881,7 @@ const DERIVE_PRESETS = [
         n._accCols = rr.columns;   // IT-097：记录真实结果列，供更下游节点配置下拉传播
         // IT-298：cvNodeToMethod 有的分支返回单个对象、有的返回数组 → 统一用 [].concat 拍平
         await cvMaybeMat(n, true, [].concat(own || [], usedChains));
+        await cvRunQc(n, up);
       } catch (e) { n.status = "err"; n.errMsg = e.message || "计算失败"; }
     }
     cvPropagate(); cvRender();
@@ -18260,6 +18477,7 @@ $("#cvRun").addEventListener("click", () => cvRun());   // IT-246：勿直接传
     $("#cvSave").addEventListener("click", cvSaveWorkflow);
     $("#cvLoadBtn").addEventListener("click", cvLoadWorkflow);
     $("#cvExport").addEventListener("click", cvExportWorkflow);
+    $("#cvExportPy").addEventListener("click", cvExportScript);
     $("#cvImportBtn").addEventListener("click", () => $("#cvImport").click());
     $("#cvImport").addEventListener("change", e => { const f = e.target.files[0]; if (f) cvImportWorkflow(f); e.target.value = ""; });
     // IT-170：离开/刷新页面时强制落盘当前画布
@@ -18330,6 +18548,8 @@ $("#cvRun").addEventListener("click", () => cvRun());   // IT-246：勿直接传
       ];
       if (n.type === "load" && n.table) items.push({ l: "复制为独立副本", act: () => cvCopySel("deep") });
       items.push({ l: "仅运行此节点及其下游", act: () => cvRun(id) });
+      items.push({ l: "🛡 质检规则" + (n.qc && n.qc.enabled ? "（已启用）" : ""), act: () => cvQcPanel(n) });
+      items.push({ l: "🔗 血缘与源行追溯", act: () => cvLineagePanel(n) });
       items.push({ l: "删除", act: cvDelSel, danger: true });
       menu.innerHTML = items.map(it => `<button type="button" class="${it.danger ? "danger" : ""}">${it.l}</button>`).join("");
       menu.style.left = e.clientX + "px"; menu.style.top = e.clientY + "px";

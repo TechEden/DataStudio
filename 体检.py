@@ -45,6 +45,7 @@ def check_deps():
         "pandas": "数据处理核心（必装）",
         "flask": "网页服务框架（必装）",
         "openpyxl": "读 .xlsx 用（必装）",
+        "python_calamine": "读 Excel 的加速引擎（正式依赖，缺包回退 openpyxl 但大表明显变慢）",
         "numpy": "pandas 的依赖（一般随 pandas 自动装）",
     }
     missing = []

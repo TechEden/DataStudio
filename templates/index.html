@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>数据整合分析系统</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-  <link rel="stylesheet" href="/static/style.css?v=765">
+  <link rel="stylesheet" href="/static/style.css?v=767">
   <link rel="stylesheet" href="/static/vendor/codemirror.css">
   <link rel="stylesheet" href="/static/vendor/foldgutter.css">
 </head>
@@ -357,6 +357,7 @@
                     <button type="button" class="cv3-wf-item" id="cvSave" title="把当前画布（含全部页签）保存到浏览器本地">💾 保存工作流</button>
                     <button type="button" class="cv3-wf-item" id="cvLoadBtn" title="从浏览器本地记录里恢复工作流">📂 加载工作流</button>
                     <button type="button" class="cv3-wf-item" id="cvExport" title="导出为 .json 文件（可发给同事 / 换机器用）">⬇ 导出为 .json</button>
+                    <button type="button" class="cv3-wf-item" id="cvExportPy" title="导出为可直接运行的 Python 脚本（读表与方法链与画布运行同口径）">⬇ 导出为 .py 脚本</button>
                     <button type="button" class="cv3-wf-item" id="cvImportBtn" title="从 .json 文件导入工作流">⬆ 从 .json 导入</button>
                   </div>
                 </span>
@@ -1285,7 +1286,7 @@
   <script src="/static/vendor/foldgutter.js"></script>
   <script src="/static/vendor/brace-fold.js"></script>
   <script src="/static/vendor/active-line.js"></script>
-  <script src="/static/app.js?v=765"></script>
+  <script src="/static/app.js?v=767"></script>
 
 </body>
 </html>

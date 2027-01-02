@@ -30,7 +30,7 @@ code{background:#F1EFE8;border-radius:4px;padding:1px 6px;font-size:12px;font-fa
 .src{color:#4A463F}
 @media print{body{background:#fff}.card{break-inside:avoid;box-shadow:none}}
 </style></head><body><div class="wrap"><h1>数据整合分析系统 · 口径手册</h1>
-<div class="sub">生成时间 2026-11-18 23:53 ｜ 数据来源：离线（本地文件 + 内置默认） ｜ 共 5 类口径</div>
+<div class="sub">生成时间 2027-01-02 16:08 ｜ 数据来源：在线（/api/config 生效配置） ｜ 共 5 类口径</div>
 <div class="card"><h2 style="margin-top:0">这份手册管什么</h2><p>系统里凡是「<b>跟具体哪张表无关、但所有表都按它算</b>」的规矩，都叫<b>口径</b>，统一放在 <code>configs/config.json</code>。而「某张表读哪个文件、取哪几列」那类东西属于<b>数据源</b>配置（不在本手册）。</p><p class="mut">口径在系统里的位置：<b>「1 数据源 → { } 数据结构 → ⚙ 全局口径」</b>，或「⚙ 全局设置」里的「统计口径 / 机器相关」。改完点保存即可。</p>
 <div class="gl"><span class="gi">📅</span><b>统计口径</b><span class="gt">算到哪一天：拜访 / 商机 / 公开市场的统计区间（收入月份自动识别，不用填）</span></div>
 <div class="gl"><span class="gi">🏷</span><b>经营口径</b><span class="gt">部门怎么归并、按什么顺序出列 —— 客户评价「广度」与经营分析的取数口径</span></div>
@@ -83,9 +83,9 @@ code{background:#F1EFE8;border-radius:4px;padding:1px 6px;font-size:12px;font-fa
 <div class="card"><h3>拜访处理默认值 <code>VISIT_CONFIG</code> <span class="ty">对照表（4 条）</span></h3><p class="d">拜访类脚本的默认输入（目录 / 两个文件名 / 其他联系人职务）；「工具 · 拜访处理」页已随 v748 退役，此配置仍被「月均拜访分类」等脚本读取</p>
 <table><tr><th>键</th><th>值</th></tr>
 <tr><td>input_dir</td><td>（演示目录）</td></tr>
-<tr><td>visit_file</td><td>（演示文件名）</td></tr>
-<tr><td>target_file</td><td>（演示文件名）</td></tr>
 <tr><td>month_out_include_other_title</td><td>1</td></tr>
+<tr><td>target_file</td><td>（演示文件名）</td></tr>
+<tr><td>visit_file</td><td>（演示文件名）</td></tr>
 </table>
 </div>
 <h2><span class="gi">🖥</span>机器相关</h2>
@@ -103,7 +103,10 @@ code{background:#F1EFE8;border-radius:4px;padding:1px 6px;font-size:12px;font-fa
 </div>
 <h2><span class="gi">💰</span>收入数据月份（自动识别）</h2>
 <p class="tip">收入表不填月份 —— 系统按文件名里的年月自动认；当期取最新月，对比年取<b>同期同月</b>。</p>
-<p class="mut">（当前读不到收入文件信息，请先加载数据）</p>
+<div class="card"><table><tr><th>年份</th><th>月份</th><th>怎么认的</th></tr>
+<tr><td>2025 年</td><td><b>25年八月</b></td><td class="mut">按文件名里的年月自动识别（具体读哪份文件见「1 数据源」页）</td></tr>
+<tr><td>2026 年</td><td><b>26年八月</b></td><td class="mut">按文件名里的年月自动识别（具体读哪份文件见「1 数据源」页）</td></tr>
+</table><p class="mut">读的是哪份文件，不在这里列 —— 见下面「数据源概况」的说明；换月只需把新文件放进收入表目录，系统下次读表自动跟上。</p></div>
 <h2><span class="gi">📋</span>附：数据源概况（25 张表）</h2>
 <div class="card"><table><tr><th>类别</th><th>表数</th></tr>
 <tr><td>拓展专项</td><td>7</td></tr>
@@ -114,4 +117,4 @@ code{background:#F1EFE8;border-radius:4px;padding:1px 6px;font-size:12px;font-fa
 <tr><td>人员 · 组织</td><td>2</td></tr>
 </table>
 <p class="warn">⚠ <b>为什么不列具体表名</b>：每张表读哪个文件、文件叫什么，是<b>这台机器自己的数据资产</b> —— 换台机器完全不同，而且把单位内部的文件名原样印进一份要发人的手册里不合适。你要看完整清单（中文名 / 来源文件 / 行数 / 列数 / 有没有读到），看系统里的 <b>「1 数据源」</b>页 —— 那里比手册更全、且是实时的。</p>
-</div><div class="sub" style="margin-top:26px">生成于 2026-11-18 23:53 ｜ 由「生成口径手册.py」自动生成 · 口径改了请重新生成一次</div></div></body></html>
+</div><div class="sub" style="margin-top:26px">生成于 2027-01-02 16:08 ｜ 由「生成口径手册.py」自动生成 · 口径改了请重新生成一次</div></div></body></html>

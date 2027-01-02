@@ -1141,6 +1141,43 @@ def wb_preview():
         return fail_ex(e)
 
 
+@app.post("/api/cv/export_script")
+def cv_export_script_route():
+    """导出画布链为可复现 Python 脚本（只含节点配置，不含结果数据）。"""
+    body = request.get_json(force=True) or {}
+    try:
+        return ok(** pipe.cv_export_script(body))
+    except ValueError as e:
+        return fail(str(e), 400)
+    except Exception as e:
+        return fail_ex(e)
+
+
+@app.post("/api/cv/check_node")
+def cv_check_node_route():
+    """节点级数据测试：校验节点真实结果，不通过即阻断下游与导出。"""
+    body = request.get_json(force=True) or {}
+    try:
+        return ok(** pipe.cv_check_node(body.get("table"), body.get("methods") or [],
+                                        body.get("rules") or [], body.get("base_rows")))
+    except ValueError as e:
+        return fail(str(e), 400)
+    except Exception as e:
+        return fail_ex(e)
+
+
+@app.post("/api/cv/lineage")
+def cv_lineage_route():
+    """有限血缘：逐行方法下凭 RowID 追溯源行；聚合/多表关联明确拒绝。"""
+    body = request.get_json(force=True) or {}
+    try:
+        return ok(** pipe.cv_lineage(body.get("table"), body.get("methods") or [], body.get("row_id")))
+    except ValueError as e:
+        return fail(str(e), 400)
+    except Exception as e:
+        return fail_ex(e)
+
+
 @app.post("/api/workbench/run")
 def wb_run():
     body = request.get_json(force=True) or {}

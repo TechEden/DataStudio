@@ -6,16 +6,17 @@
     <title>Excel 批处理工具</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}?v=home-refined-compact-260709">
+    <script>window.__XLS_BASE = '{{ request.script_root }}';</script>
 </head>
 <body>
     <header class="home-nav">
-        <a class="brand" href="/" aria-label="返回首页">
+        <a class="brand" href="{{ url_for('main.index') }}" aria-label="返回首页">
             <span class="brand-mark">X</span>
             <span>ExcelKit 本地批处理</span>
         </a>
         <nav class="nav-links" aria-label="功能入口">
-            <a href="/split">拆分</a>
-            <a href="/merge">合并</a>
+            <a href="{{ url_for('main.split_page') }}">拆分</a>
+            <a href="{{ url_for('main.merge_page') }}">合并</a>
         </nav>
     </header>
 
@@ -29,8 +30,8 @@
                 </h1>
                 <p class="hero-lead">把 Excel 拆分、多表合并、表头识别、公式策略和运行日志集中到一个本地工作台里，减少重复筛选、复制和另存为。</p>
                 <div class="hero-actions">
-                    <a class="primary-action" href="/split">开始拆分</a>
-                    <a class="secondary-action" href="/merge">开始合并</a>
+                    <a class="primary-action" href="{{ url_for('main.split_page') }}">开始拆分</a>
+                    <a class="secondary-action" href="{{ url_for('main.merge_page') }}">开始合并</a>
                 </div>
                 <div class="hero-tags" aria-label="能力说明">
                     <span><b>01</b> 本地缓存</span>

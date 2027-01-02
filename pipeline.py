@@ -1806,6 +1806,280 @@ def workbench_export(table, methods=None, fmt="clip_text"):
     return {"fmt": "text", "text": text, "info": info, "filename": f"{table}.csv"}
 
 
+def cv_export_script(payload):
+    """把画布链导出为可直接运行的 Python 脚本（对标 Amphi ETL 的代码生成）。
+
+    口径保证：读表走 datasrc.read_table、方法走 methods.apply_methods，
+    与画布「▶ 运行」完全同源，避免重写 94 个方法的参数转换造成口径漂移。
+    覆盖范围：load 节点（含内联方法链）与通用方法节点；
+    JOIN / Python 节点 / 循环等复杂节点生成明确 TODO 注释，不静默算错。
+    payload：{name, nodes:[{id,type,title,table,ops,note}], edges:[{from,to,slot,oslot}]}
+    ops 由前端 cvNodeToMethod / cvChainToMethods 现算后传入（不重复实现 UI 参数转换）。
+    """
+    import datetime as _dt
+    import json as _json
+    import re as _re
+
+    payload = payload or {}
+    nodes = list(payload.get("nodes") or [])
+    edges = list(payload.get("edges") or [])
+    if not nodes:
+        raise ValueError("画布为空，无法导出脚本")
+    name = str(payload.get("name") or "画布").strip() or "画布"
+    by_id = {str(n.get("id")): n for n in nodes}
+
+    # 拓扑排序（与 cvRun 同口径：按入度 0 的队列依次展开）
+    indeg = {k: 0 for k in by_id}
+    for e in edges:
+        t = str(e.get("to"))
+        if t in indeg:
+            indeg[t] += 1
+    queue = [k for k in by_id if indeg[k] == 0]
+    order = []
+    while queue:
+        nid = queue.pop(0)
+        order.append(nid)
+        for e in edges:
+            if str(e.get("from")) == nid:
+                t = str(e.get("to"))
+                if t in indeg:
+                    indeg[t] -= 1
+                    if indeg[t] == 0:
+                        queue.append(t)
+    if len(order) != len(by_id):
+        raise ValueError("画布连线存在环，无法导出脚本")
+
+    def _var(nid):
+        return "df_" + _re.sub(r"\W+", "_", str(nid))
+
+    unsupported = {"vlookup", "py_node", "loop_start", "loop_end"}
+    lines = [
+        "# -*- coding: utf-8 -*-",
+        '"""画布「%s」可复现脚本 · 由数据整合分析系统导出' % name,
+        "生成时间：%s" % _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "口径说明：读表走 datasrc.read_table、方法走 methods.apply_methods，与画布「▶ 运行」同源。",
+        "用法：把本脚本放在系统根目录运行（python 脚本名.py）；",
+        "      换机器时把下面的 sys.path.insert 改成你的系统目录，并确保 configs/datasource.json 已配好。",
+        '"""',
+        "import os",
+        "import sys",
+        "import pandas as pd",
+        'sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))',
+        "import datasrc",
+        "import methods",
+        "",
+    ]
+    todos = []
+    for nid in order:
+        n = by_id[nid]
+        v = _var(nid)
+        title = str(n.get("title") or nid)
+        typ = str(n.get("type") or "")
+        in_e = [e for e in edges if str(e.get("to")) == nid]
+        src = _var(in_e[0].get("from")) if in_e else None
+        ops = [m for m in (n.get("ops") or []) if isinstance(m, dict)]
+        lines.append("# ── 节点 %s：%s（%s）──" % (nid, title, typ))
+        if typ in unsupported:
+            todos.append(title or nid)
+            lines.append("# ⚠ TODO：该节点暂无法自动转换为独立脚本，请在画布中手工还原")
+            note = n.get("note")
+            if note:
+                lines.append("#   配置摘要：" + _json.dumps(note, ensure_ascii=False)[:600])
+            lines.append("%s = %s.copy() if %s is not None else pd.DataFrame()" % (v, src, src))
+        elif typ == "load":
+            key = str(n.get("table") or "").strip()
+            if not key:
+                todos.append(title or nid)
+                lines.append("# ⚠ TODO：该表节点还没选来源，请先选一张已加载的表")
+                lines.append("%s = pd.DataFrame()" % v)
+            else:
+                lines.append('%s = datasrc.read_table(%r)["df"].copy()' % (v, key))
+                if ops:
+                    lines.append("%s = methods.apply_methods(%s, %r)" % (v, v, ops))
+        else:
+            if src is None:
+                todos.append(title or nid)
+                lines.append("# ⚠ TODO：该节点没有上游连线，无法计算")
+                lines.append("%s = pd.DataFrame()" % v)
+            else:
+                if len(in_e) > 1:
+                    lines.append("# 注：多条入边时按第一条（%s）取表；多输出请按 oslot 手工调整" % src)
+                lines.append("%s = methods.apply_methods(%s, %r)" % (v, src, ops))
+        lines.append("")
+
+    last = order[-1]
+    safe_name = _re.sub(r'[\\/:*?"<>|]+', "_", name)[:40]
+    lines += [
+        "# ── 输出 ──",
+        'out_csv = "%s_结果.csv"' % safe_name,
+        "%s.to_csv(out_csv, index=False, encoding='utf-8-sig')" % _var(last),
+        f'print("已导出：%s（%d 行 × %d 列）" % (out_csv, {_var(last)}.shape[0], {_var(last)}.shape[1]))',
+        "",
+    ]
+    if todos:
+        i = lines.index("import os")
+        lines[i:i] = ["# ⚠ 有 %d 个节点需手工补齐：%s" % (len(todos), "、".join(todos)), ""]
+    return {"text": "\n".join(lines), "filename": "%s_画布脚本.py" % safe_name,
+            "todo_count": len(todos), "node_count": len(order)}
+
+
+# ────────────────────────── 3b. 节点质检 & 有限血缘（对标 Duckpad） ──────────────────────────
+_QC_RULE_LABELS = {
+    "not_empty": "结果非空",
+    "row_range": "行数区间",
+    "row_delta": "行数波动",
+    "null_rate": "关键列空值率",
+    "unique": "唯一键不重复",
+    "num_range": "数值范围",
+}
+
+# 仅这些「逐行保身份」的方法允许做 RowID 源行追溯；聚合/多表/自定义脚本一律明确拒绝。
+_ROWID_SAFE_TYPES = frozenset([
+    "rename", "add", "drop", "select", "filter", "dedupe", "dropna", "replace",
+    "date_format", "mapping", "format", "regex_extract", "sort", "custom_sort",
+    "fillna", "astype", "round",
+])
+
+
+def cv_check_node(table, methods=None, rules=None, base_rows=None):
+    """节点级数据测试（对标 Duckpad 的 data test）：按规则校验节点真实结果，
+    任一条不通过即 passed=False，前端据此标红并阻断下游节点运行。
+    ⚠ 不用 'ok' 作字段名：'ok' 是接口协议字段（表示请求成功），会被 ok() 覆盖或让前端误判接口失败。
+
+    规则（rules 为 dict 列表，每条含 type）：
+      not_empty                     结果行数 > 0
+      row_range   min / max         行数落在 [min, max]
+      row_delta   max_pct, base_rows 相对上游行数波动 ≤ max_pct%
+      null_rate   col / max_pct     指定列空值率 ≤ max_pct%
+      unique      col               指定列非空值无重复
+      num_range   col / min / max / max_bad  数值越界行数 ≤ max_bad（默认 0）
+    口径与画布「▶ 运行」同源：_resolve_frame + _apply_methods，绝不另算一份。
+    """
+    rules = [r for r in (rules or []) if isinstance(r, dict)]
+    if not rules:
+        return {"passed": True, "checked": 0, "rows": 0, "cols": 0, "results": [], "failed": []}
+    df = _resolve_frame(table)
+    if df is None:
+        raise ValueError("找不到表「%s」(%s)，请先加载" % (tbl_cn(table), table))
+    df = _apply_methods(df, methods, ref_frames=_all_frames())
+    rows, cols = int(df.shape[0]), int(df.shape[1])
+    results = []
+    for r in rules:
+        t = str(r.get("type") or "")
+        label = _QC_RULE_LABELS.get(t) or ("未知规则(%s)" % t)
+        passed, detail = False, ""
+        try:
+            if t == "not_empty":
+                passed = rows > 0
+                detail = "结果 %d 行（要求 > 0）" % rows
+            elif t == "row_range":
+                lo = r.get("min"); hi = r.get("max")
+                lo = None if lo in (None, "") else int(lo)
+                hi = None if hi in (None, "") else int(hi)
+                if lo is None and hi is None:
+                    detail = "规则未填行数上下限"
+                else:
+                    passed = (lo is None or rows >= lo) and (hi is None or rows <= hi)
+                    detail = "结果 %d 行（要求 %s ~ %s）" % (
+                        rows, lo if lo is not None else "不限", hi if hi is not None else "不限")
+            elif t == "row_delta":
+                cap = float(r.get("max_pct"))
+                base = base_rows if base_rows not in (None, "") else r.get("base_rows")
+                if base in (None, "") or cap < 0:
+                    detail = "规则缺少上游行数或波动阈值"
+                else:
+                    base = int(base)
+                    pct = abs(rows - base) * 100.0 / base if base else (0.0 if rows == 0 else 100.0)
+                    passed = pct <= cap
+                    detail = "上游 %d 行 → 本节点 %d 行，波动 %.1f%%（上限 %.1f%%）" % (base, rows, pct, cap)
+            elif t == "null_rate":
+                col = r.get("col"); cap = float(r.get("max_pct"))
+                if not col or col not in df.columns:
+                    detail = "列「%s」不存在" % (col or "(未选)")
+                else:
+                    rate = float(df[col].isna().mean() * 100.0) if rows else 0.0
+                    passed = rate <= cap
+                    detail = "列「%s」空值率 %.2f%%（上限 %.2f%%）" % (col, rate, cap)
+            elif t == "unique":
+                col = r.get("col")
+                if not col or col not in df.columns:
+                    detail = "列「%s」不存在" % (col or "(未选)")
+                else:
+                    s = df[col].dropna()
+                    dup = int(s.duplicated().sum())
+                    passed = dup == 0
+                    detail = "列「%s」重复值 %d 个（要求 0）" % (col, dup)
+            elif t == "num_range":
+                col = r.get("col")
+                lo = r.get("min"); hi = r.get("max")
+                lo = None if lo in (None, "") else float(lo)
+                hi = None if hi in (None, "") else float(hi)
+                max_bad = int(r.get("max_bad") or 0)
+                if not col or col not in df.columns:
+                    detail = "列「%s」不存在" % (col or "(未选)")
+                elif lo is None and hi is None:
+                    detail = "规则未填数值上下限"
+                else:
+                    num = pd.to_numeric(df[col], errors="coerce")
+                    bad = pd.Series(False, index=df.index)
+                    if lo is not None:
+                        bad |= num < lo
+                    if hi is not None:
+                        bad |= num > hi
+                    nbad = int(bad.sum())
+                    passed = nbad <= max_bad
+                    detail = "列「%s」越界 %d 行（允许 ≤ %d，范围 %s ~ %s）" % (
+                        col, nbad, max_bad, lo if lo is not None else "-∞", hi if hi is not None else "+∞")
+            else:
+                detail = "不支持的质检规则类型"
+        except Exception as e:
+            detail = "规则执行失败：%s" % str(e)[:120]
+        results.append({"type": t, "label": label, "passed": bool(passed), "detail": detail})
+    failed = [x for x in results if not x["passed"]]
+    return {"passed": not failed, "checked": len(results), "rows": rows, "cols": cols,
+            "results": results, "failed": failed}
+
+
+def cv_lineage(table, methods=None, row_id=None):
+    """有限血缘：只做「节点级来源链 + 逐行方法下的 RowID → 源行」追溯。
+    聚合 / 多表关联 / 自定义 Python 脚本等改变行粒度的链路明确标 traceable=False，
+    不做猜测，也不做单元格级血缘（94 个方法全量改造投入产出不划算）。
+    """
+    methods = list(methods or [])
+    unsafe = [m for m in methods if (m or {}).get("type") not in _ROWID_SAFE_TYPES]
+    if unsafe:
+        types = "、".join(sorted(set(str((m or {}).get("type")) for m in unsafe)))
+        return {"traceable": False, "reason": "链路含 %s —— 改变了行粒度或引入外部表，无法逐行追溯到源行" % types,
+                "steps": [str((m or {}).get("type")) for m in methods], "source_table": table}
+    df0 = _resolve_frame(table)
+    if df0 is None:
+        raise ValueError("找不到表「%s」(%s)，请先加载" % (tbl_cn(table), table))
+    df0 = ensure_rowid(df0.copy())
+    if ROWID not in df0.columns:
+        return {"traceable": False, "reason": "源表缺少 RowID，无法定位源行", "source_table": table}
+    df1 = _apply_methods(df0, methods, ref_frames=_all_frames())
+    if ROWID not in df1.columns or df1[ROWID].isna().any() or df1[ROWID].duplicated().any():
+        return {"traceable": False, "reason": "方法链未保留唯一 RowID，无法逐行追溯到源行",
+                "steps": [str((m or {}).get("type")) for m in methods], "source_table": table}
+    rid = int(row_id) if row_id not in (None, "") else None
+    out = {"traceable": True, "source_table": table, "steps": [str((m or {}).get("type")) for m in methods],
+           "source_rows": int(df0.shape[0]), "result_rows": int(df1.shape[0]),
+           "row_id": rid, "found": False}
+    if rid is None:
+        return out
+    hit = df1[df1[ROWID] == rid]
+    if hit.empty:
+        out["reason"] = "该行已被筛选/去重/剔空等步骤移除，结果中不存在"
+        return out
+    src = df0[df0[ROWID] == rid]
+    out["found"] = True
+    out["result_index"] = int(hit.index[0]) + 1
+    out["source_index"] = int(src.index[0]) + 1 if not src.empty else None
+    out["result_row"] = {str(k): (None if pd.isna(v) else str(v)) for k, v in hit.iloc[0].items() if str(k) != ROWID}
+    out["source_row"] = {str(k): (None if pd.isna(v) else str(v)) for k, v in src.iloc[0].items() if str(k) != ROWID} if not src.empty else {}
+    return out
+
+
 # ────────────────────────── 4. 分析 Analyze ──────────────────────────
 def analyze_run(key="责任部门", dept_list=None, th_income=100000, th_visit=10,
                 main_table=None, cols=None, source=None):
@@ -2136,7 +2410,8 @@ def _read_csv_auto(file_bytes):
     此前写死 pd.read_csv(encoding="utf-8-sig") —— 而 WPS / Excel 的「另存为 CSV」
     默认是 GBK，用户会直接卡在导入这一步，以为系统不支持导入自己的文件。
     顺序要点：先试 utf-8（严格解码，非 UTF-8 会抛 UnicodeDecodeError），
-    再退到 gbk / gb18030；latin-1 永不失败，只作最后兜底。"""
+    再退到 gbk / gb18030；latin-1 永不失败，只作最后兜底。
+    （v766 曾试过「前 64KB 先探编码」，实测 124MB GBK 文件 1.82s→1.94s 负收益，已撤销。）"""
     tried = []
     for enc in _CSV_ENCODINGS:
         try:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>使用说明 · 数据整合分析系统 v765</title>
+<title>使用说明 · 数据整合分析系统 v767</title>
 <!-- IT-414：本页是独立生成的 HTML，没引用站点图标 → 浏览器回退去要 /favicon.ico → 404。
      主页面 templates/index.html 早就引了同一个文件，这里补上，消掉那条 404。 -->
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
@@ -229,7 +229,7 @@
      信息不丢 —— 标题与版本号收进左侧栏顶部，统计信息改成正文首行的一行小字（.doc-meta）。 -->
 <div class="wrap">
 <aside>
-  <div class="aside-hd">使用说明 <span class="vr">v765</span></div>
+  <div class="aside-hd">使用说明 <span class="vr">v767</span></div>
   <div class="atop">本 说 明</div>
   <a href="#overview" class="ti" data-t="overview"><i></i><b>先看这里</b><small>三分钟搞清楚整个系统</small></a><a href="#load" class="ti" data-t="load"><i></i><b>1 数据源</b><small>怎么把本地文件读进来</small></a><a href="#join" class="ti" data-t="join"><i></i><b>2 整合（画布）</b><small>核心：加工数据 + 方法逐个讲</small></a><a href="#analyze" class="ti" data-t="analyze"><i></i><b>3 分析</b><small>按口径出结论</small></a><a href="#viz" class="ti" data-t="viz"><i></i><b>4 可视化</b><small>图表怎么挑、怎么拖</small></a><a href="#split" class="ti" data-t="split"><i></i><b>5 拆分</b><small>按列拆成多个文件</small></a><a href="#tools" class="ti" data-t="tools"><i></i><b>6 工具</b><small>脚本与口径</small></a><a href="#update" class="ti" data-t="update"><i></i><b>7 更新</b><small>版本在哪看</small></a><a href="#appendix" class="ti" data-t="appendix"><i></i><b>附录</b><small>快捷键 · 排错 · 文件在哪</small></a>
 </aside>
@@ -408,7 +408,7 @@
 <p class="lead">拜访类脚本的默认输入（原「工具 · 拜访处理」页，该页已随 v748 整条退役）</p>
 <h4>拜访处理默认值（<code>VISIT_CONFIG</code>）</h4>
 <p>拜访类脚本的默认输入（目录 / 两个文件名 / 其他联系人职务）；「工具 · 拜访处理」页已随 v748 退役，此配置仍被「月均拜访分类」等脚本读取</p>
-<div class="mdtw"><table class="mdt"><thead><tr><th>键</th><th>值</th></tr></thead><tbody><tr><td><code>input_dir</code></td><td>（演示目录）</td></tr><tr><td><code>visit_file</code></td><td>（演示文件名）</td></tr><tr><td><code>target_file</code></td><td>（演示文件名）</td></tr><tr><td><code>month_out_include_other_title</code></td><td>1</td></tr></tbody></table></div>
+<div class="mdtw"><table class="mdt"><thead><tr><th>键</th><th>值</th></tr></thead><tbody><tr><td><code>input_dir</code></td><td>（演示目录）</td></tr><tr><td><code>month_out_include_other_title</code></td><td>1</td></tr><tr><td><code>target_file</code></td><td>（演示文件名）</td></tr><tr><td><code>visit_file</code></td><td>（演示文件名）</td></tr></tbody></table></div>
 <h3>🖥 机器相关</h3>
 <p class="lead">换电脑 / 挪数据盘才需要改 —— 与「⚙ 全局设置 → 机器相关」是同一份 config.json</p>
 <h4>数据根目录（<code>BASE_PATH</code>）</h4>
@@ -423,6 +423,7 @@
 <p>是否自动识别本地文件改动（true = 自动）</p>
 <p><b>开启</b></p>
 <h3>💰 收入数据月份（自动识别）</h3>
+<div class="mdtw"><table class="mdt"><thead><tr><th>年份</th><th>月份</th><th>说明</th></tr></thead><tbody><tr><td>2025 年</td><td>25年八月</td><td>按文件名里的年月自动识别（具体读哪份文件见「1 数据源」页）</td></tr><tr><td>2026 年</td><td>26年八月</td><td>按文件名里的年月自动识别（具体读哪份文件见「1 数据源」页）</td></tr></tbody></table></div>
 <h3>📋 附：数据源概况（25 张表）</h3>
 <div class="mdtw"><table class="mdt"><thead><tr><th>类别</th><th>表数</th></tr></thead><tbody><tr><td>拓展专项</td><td>7</td></tr><tr><td>商机 · 公开市场</td><td>4</td></tr><tr><td>客户档案</td><td>4</td></tr><tr><td>拜访活动</td><td>4</td></tr><tr><td>经营收入</td><td>4</td></tr><tr><td>人员 · 组织</td><td>2</td></tr></tbody></table></div>
 <p class="lead">⚠ 为什么不列具体表名：每张表读哪个文件是这台机器自己的数据资产，换台机器完全不同，而且把单位内部文件名印进要发人的手册不合适。完整清单（中文名 / 来源文件 / 行数 / 列数 / 状态）看系统里的「1 数据源」页。</p>
@@ -780,7 +781,7 @@ return 明细, 汇总</code></pre>
 
 </section>
 
-<p class="ft-note">《使用说明》v765 · 由 生成使用说明.py 自动产出 · 有遗漏请提一句，文档会跟着代码一起补</p>
+<p class="ft-note">《使用说明》v767 · 由 生成使用说明.py 自动产出 · 有遗漏请提一句，文档会跟着代码一起补</p>
 </main>
 
 <aside class="rtoc" id="rtoc">
